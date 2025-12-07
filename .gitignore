@@ -1,0 +1,20 @@
+# Python venv
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+
+# Docker volumes
+pgdata/
+studymatch_pgdata/
+
+# Misc
+*.log
+.env
