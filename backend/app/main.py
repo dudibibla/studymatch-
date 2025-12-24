@@ -1,36 +1,22 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy.orm import Session
-from sqlalchemy import text
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.db import get_db
-from app.models.user import User
+from app.routers import users, profiles, match_requests
 
 app = FastAPI(title="StudyMatch API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # בשלב פיתוח
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def read_root():
-    return {"message": "StudyMatch backend is up"}
+    return {"message": "StudyMatch backend is up", "file": __file__}
 
-
-@app.get("/tables")
-def list_tables(db: Session = Depends(get_db)):
-    # מחזיר רשימת שמות טבלאות בסכימה public
-    result = db.execute(
-        text("""
-        SELECT table_name
-        FROM information_schema.tables
-        WHERE table_schema = 'public'
-        ORDER BY table_name
-        """)
-    )
-    return {"tables": [row[0] for row in result]}
-
-
-@app.get("/users")
-def list_users(db: Session = Depends(get_db)):
-    users = db.query(User).all()
-    return [
-        {"id": u.id, "email": u.email, "full_name": u.full_name}
-        for u in users
-    ]
+app.include_router(users.router, prefix="/users", tags=["users"])
+app.include_router(profiles.router, prefix="/profiles", tags=["profiles"])
+app.include_router(match_requests.router, prefix="/match-requests", tags=["match_requests"])

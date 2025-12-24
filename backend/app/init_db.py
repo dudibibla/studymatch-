@@ -1,10 +1,5 @@
 from app.db import Base, engine
-from app.models.user import User  # חשוב שהמודל ייטען
+import app.models
 
-
-def create_tables():
+def init_db():
     Base.metadata.create_all(bind=engine)
-
-
-if __name__ == "__main__":
-    create_tables()
