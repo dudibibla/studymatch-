@@ -18,3 +18,7 @@ studymatch_pgdata/
 # Misc
 *.log
 .env
+
+# frontend
+frontend/node_modules/
+frontend/dist/
