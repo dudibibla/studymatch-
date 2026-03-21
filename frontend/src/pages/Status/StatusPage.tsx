@@ -32,17 +32,6 @@ export function StatusPage() {
     const userIdMaybe = getUserId();
     const nav = useNavigate();
 
-    if (!userIdMaybe) {
-        return (
-            <div>
-                <h1>Status</h1>
-                <p>Please login first.</p>
-            </div>
-        );
-    }
-
-    const userId = userIdMaybe;
-
     const [sent, setSent] = useState<MatchRequest[]>([]);
     const [received, setReceived] = useState<MatchRequest[]>([]);
     const [sessions, setSessions] = useState<MatchSession[]>([]);
@@ -74,6 +63,36 @@ export function StatusPage() {
 
     const [comment, setComment] = useState("");
 
+    const requestsById = useMemo(() => {
+        const m = new Map<number, MatchRequest>();
+        for (const r of sent) m.set(r.id, r);
+        for (const r of received) m.set(r.id, r);
+        return m;
+    }, [sent, received]);
+
+    useEffect(() => {
+        if (!userIdMaybe) return;
+        void load();
+
+        const t = setInterval(() => {
+            if (document.visibilityState === "visible") load();
+        }, 10000);
+
+        return () => clearInterval(t);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userIdMaybe]);
+
+    if (!userIdMaybe) {
+        return (
+            <div>
+                <h1>Status</h1>
+                <p>Please login first.</p>
+            </div>
+        );
+    }
+
+    const userId = userIdMaybe;
+
     const myFeedback =
         fbExisting?.find((f) => f.from_user_id === userId) ?? null;
 
@@ -97,14 +116,6 @@ export function StatusPage() {
             minute: "2-digit",
         });
     }
-
-    // Map של כל הבקשות לפי id
-    const requestsById = useMemo(() => {
-        const m = new Map<number, MatchRequest>();
-        for (const r of sent) m.set(r.id, r);
-        for (const r of received) m.set(r.id, r);
-        return m;
-    }, [sent, received]);
 
     // ✅ שם "המשתתף השני" עבור Session לפי match_request_id
     function otherNameForSession(s: MatchSession): string | null {
@@ -164,17 +175,6 @@ export function StatusPage() {
             setLoading(false);
         }
     }
-
-    useEffect(() => {
-        void load();
-
-        const t = setInterval(() => {
-            if (document.visibilityState === "visible") load();
-        }, 10000);
-
-        return () => clearInterval(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     async function onCancel(reqId: number) {
         setErr(null);

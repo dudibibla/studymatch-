@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -71,9 +72,12 @@ def submit_answers(request):
     if missing:
         return Response({"detail": f"Missing question codes: {missing}"}, status=status.HTTP_400_BAD_REQUEST)
 
-    StudentAnswer.objects.filter(user=request.user).delete()
-    for code, value in answers.items():
-        StudentAnswer.objects.create(user=request.user, question_code=code, value=value)
+    with transaction.atomic():
+        StudentAnswer.objects.filter(user=request.user).delete()
+        StudentAnswer.objects.bulk_create([
+            StudentAnswer(user=request.user, question_code=code, value=value)
+            for code, value in answers.items()
+        ])
 
     profile.cognitive_style = _avg(answers, COG)
     profile.communication_style = _avg(answers, COMM)

@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
@@ -88,13 +89,22 @@ def create_match_request(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    obj = MatchRequest.objects.create(
-        requester=request.user,
-        target=target_user,
-        course=course,
-        topic=topic,
-        status="pending",
-    )
+    try:
+        obj = MatchRequest.objects.create(
+            requester=request.user,
+            target=target_user,
+            course=course,
+            topic=topic,
+            status="pending",
+        )
+    except IntegrityError:
+        obj = MatchRequest.objects.select_related("requester", "target").get(
+            requester=request.user, target=target_user
+        )
+        return Response(
+            MatchRequestOutSerializer(obj).data,
+            status=status.HTTP_409_CONFLICT,
+        )
     obj = MatchRequest.objects.select_related("requester", "target").get(id=obj.id)
     return Response(MatchRequestOutSerializer(obj).data)
 
@@ -168,11 +178,12 @@ def respond_request(request, request_id):
             status=status.HTTP_409_CONFLICT,
         )
 
-    obj.status = "accepted" if serializer.validated_data["action"] == "accept" else "declined"
-    obj.save(update_fields=["status"])
+    with transaction.atomic():
+        obj.status = "accepted" if serializer.validated_data["action"] == "accept" else "declined"
+        obj.save(update_fields=["status"])
 
-    if obj.status == "accepted":
-        MatchSession.objects.get_or_create(match_request=obj, defaults={"status": "open"})
+        if obj.status == "accepted":
+            MatchSession.objects.get_or_create(match_request=obj, defaults={"status": "open"})
 
     obj = MatchRequest.objects.select_related("requester", "target").get(id=request_id)
     return Response(MatchRequestOutSerializer(obj).data)
