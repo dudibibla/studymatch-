@@ -1,5 +1,6 @@
 # Python venv
 .venv/
+backend/.venv/
 env/
 
 # Python cache
@@ -12,6 +13,7 @@ __pycache__/
 .vscode/
 
 # Docker volumes
+pgdata/
 studymatch_pgdata/
 
 # Misc
@@ -19,6 +21,7 @@ studymatch_pgdata/
 .env
 *.zip
 db.sqlite3
+*.sqlite3
 
 # frontend
 frontend/node_modules/
