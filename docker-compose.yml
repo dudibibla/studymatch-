@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: studymatch-db
+    restart: always
+    environment:
+      POSTGRES_USER: smuser
+      POSTGRES_PASSWORD: smpass123
+      POSTGRES_DB: studymatch
+    ports:
+      - "5433:5432"  # שים לב: 5433 במחשב, 5432 בתוך הקונטיינר
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

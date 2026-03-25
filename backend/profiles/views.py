@@ -1,0 +1,172 @@
+from django.db import transaction
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from matching.models import UserPreferenceWeights
+from .models import StudentAnswer, StudentProfile
+from .serializers import StudentAnswersSubmitSerializer, StudentProfileSerializer
+
+COG = ["COG_1", "COG_2", "COG_3"]
+COMM = ["COMM_1", "COMM_2", "COMM_3"]
+SOC = ["SOC_1", "SOC_2", "SOC_3"]
+MOT = ["MOT_1", "MOT_2", "MOT_3"]
+ALL_CODES = set(COG + COMM + SOC + MOT)
+
+
+def _avg(ans: dict, codes: list[str]) -> float:
+    return sum(ans[c] for c in codes) / len(codes)
+
+
+def _get_or_create_weights(user):
+    weights, _ = UserPreferenceWeights.objects.get_or_create(
+        user=user,
+        defaults={
+            "w_traits": 1.0,
+            "w_institution": 1.0,
+            "w_department": 1.0,
+            "w_year": 1.0,
+        },
+    )
+    return weights
+
+
+@api_view(["GET", "POST"])
+def me_profile(request):
+    if request.method == "GET":
+        try:
+            profile = StudentProfile.objects.select_related("user").get(user=request.user)
+        except StudentProfile.DoesNotExist:
+            return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(StudentProfileSerializer(profile).data)
+
+    try:
+        profile = StudentProfile.objects.select_related("user").get(user=request.user)
+        serializer = StudentProfileSerializer(profile, data=request.data, partial=True)
+    except StudentProfile.DoesNotExist:
+        serializer = StudentProfileSerializer(data=request.data)
+
+    serializer.is_valid(raise_exception=True)
+    obj = serializer.save(user=request.user)
+    return Response(StudentProfileSerializer(obj).data)
+
+
+@api_view(["POST"])
+def submit_answers(request):
+    serializer = StudentAnswersSubmitSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    try:
+        profile = StudentProfile.objects.get(user=request.user)
+    except StudentProfile.DoesNotExist:
+        return Response({"detail": "Create profile first"}, status=status.HTTP_409_CONFLICT)
+
+    answers = serializer.validated_data["answers"]
+
+    unknown = [k for k in answers.keys() if k not in ALL_CODES]
+    if unknown:
+        return Response({"detail": f"Unknown question codes: {unknown}"}, status=status.HTTP_400_BAD_REQUEST)
+
+    missing = [c for c in ALL_CODES if c not in answers]
+    if missing:
+        return Response({"detail": f"Missing question codes: {missing}"}, status=status.HTTP_400_BAD_REQUEST)
+
+    with transaction.atomic():
+        StudentAnswer.objects.filter(user=request.user).delete()
+        StudentAnswer.objects.bulk_create([
+            StudentAnswer(user=request.user, question_code=code, value=value)
+            for code, value in answers.items()
+        ])
+
+    profile.cognitive_style = _avg(answers, COG)
+    profile.communication_style = _avg(answers, COMM)
+    profile.social_style = _avg(answers, SOC)
+    profile.motivation_style = _avg(answers, MOT)
+    profile.save(update_fields=[
+        "cognitive_style",
+        "communication_style",
+        "social_style",
+        "motivation_style",
+    ])
+
+    return Response({"message": "Traits computed successfully"})
+
+
+@api_view(["GET"])
+def get_suggestions(request):
+    try:
+        limit = int(request.query_params.get("limit", 10))
+    except (TypeError, ValueError):
+        limit = 10
+    limit = max(1, min(limit, 50))
+
+    same_institution = request.query_params.get("same_institution", "true").lower() == "true"
+    same_department = request.query_params.get("same_department", "true").lower() == "true"
+
+    try:
+        me = StudentProfile.objects.select_related("user").get(user=request.user)
+    except StudentProfile.DoesNotExist:
+        return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if None in (me.cognitive_style, me.communication_style, me.social_style, me.motivation_style):
+        return Response(
+            {"detail": "Submit answers first to compute traits"},
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    weights = _get_or_create_weights(request.user)
+    candidates = StudentProfile.objects.select_related("user").exclude(user=request.user)
+
+    if same_institution:
+        candidates = candidates.filter(institution=me.institution)
+    if same_department:
+        candidates = candidates.filter(department=me.department)
+
+    candidates = candidates.filter(degree_type=me.degree_type)
+    candidates = candidates.filter(
+        cognitive_style__isnull=False,
+        communication_style__isnull=False,
+        social_style__isnull=False,
+        motivation_style__isnull=False,
+    )
+
+    def score(profile: StudentProfile) -> float:
+        trait_diff = (
+            abs(me.cognitive_style - profile.cognitive_style)
+            + abs(me.communication_style - profile.communication_style)
+            + abs(me.social_style - profile.social_style)
+            + abs(me.motivation_style - profile.motivation_style)
+        )
+        traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
+
+        inst_sim = 1.0 if me.institution == profile.institution else 0.0
+        dept_sim = 1.0 if me.department == profile.department else 0.0
+        year_sim = 1.0 if me.year_of_study == profile.year_of_study else 0.0
+
+        w_traits = float(weights.w_traits)
+        w_inst = float(weights.w_institution)
+        w_dept = float(weights.w_department)
+        w_year = float(weights.w_year)
+        denom = (w_traits + w_inst + w_dept + w_year) or 1.0
+
+        return (w_traits * traits_sim + w_inst * inst_sim + w_dept * dept_sim + w_year * year_sim) / denom
+
+    ranked = sorted(
+        [
+            {
+                "user_id": profile.user_id,
+                "profile_id": profile.id,
+                "score": score(profile),
+                "full_name": profile.user.first_name or profile.user.username,
+                "institution": profile.institution,
+                "department": profile.department,
+                "year_of_study": profile.year_of_study,
+            }
+            for profile in candidates
+        ],
+        key=lambda item: item["score"],
+        reverse=True,
+    )[:limit]
+
+    return Response({"count": len(ranked), "results": ranked})

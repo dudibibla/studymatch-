@@ -1,0 +1,25 @@
+# Python venv
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+
+# Docker volumes
+studymatch_pgdata/
+
+# Misc
+*.log
+.env
+*.zip
+db.sqlite3
+
+# frontend
+frontend/node_modules/
+frontend/dist/
