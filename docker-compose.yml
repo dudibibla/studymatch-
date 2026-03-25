@@ -8,8 +8,29 @@ services:
       POSTGRES_PASSWORD: smpass123
       POSTGRES_DB: studymatch
     ports:
-      - "5433:5432"  # שים לב: 5433 במחשב, 5432 בתוך הקונטיינר
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: studymatch-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgres://smuser:smpass123@db:5432/studymatch
+
+  frontend:
+    build: ./frontend
+    container_name: studymatch-frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
