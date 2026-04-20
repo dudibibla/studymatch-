@@ -38,6 +38,7 @@ export function MyProfilePage() {
       <div style={{maxWidth: 600}}>
           <h1>My Profile</h1>
           <p><b>Name:</b> {profile.user?.full_name ?? "-"}</p>
+          <p><b>City:</b> {profile.city ?? "-"}</p>
           <p><b>Email:</b> {profile.user?.email ?? "-"}</p>
 
           <p><b>Institution:</b> {profile.institution}</p>

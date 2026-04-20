@@ -4,6 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from matching.models import UserPreferenceWeights
+from ml.predict import predict_match_probability
 from .models import StudentAnswer, StudentProfile
 from .serializers import StudentAnswersSubmitSerializer, StudentProfileSerializer
 
@@ -141,31 +142,46 @@ def get_suggestions(request):
         traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
 
         inst_sim = 1.0 if me.institution == profile.institution else 0.0
+        if not me.city or not profile.city:
+            city_sim = 0.5  # fallback ניטרלי
+        else:
+            city_sim = 1.0 if me.city == profile.city else 0.0
+
         dept_sim = 1.0 if me.department == profile.department else 0.0
         year_sim = 1.0 if me.year_of_study == profile.year_of_study else 0.0
 
         w_traits = float(weights.w_traits)
         w_inst = float(weights.w_institution)
+        w_city = float(getattr(weights, "w_city", 1.5))
         w_dept = float(weights.w_department)
         w_year = float(weights.w_year)
-        denom = (w_traits + w_inst + w_dept + w_year) or 1.0
 
-        return (w_traits * traits_sim + w_inst * inst_sim + w_dept * dept_sim + w_year * year_sim) / denom
+        denom = (w_traits + w_inst + w_city + w_dept + w_year) or 1.0
+
+        return (
+                w_traits * traits_sim
+                + w_inst * inst_sim
+                + w_city * city_sim
+                + w_dept * dept_sim
+                + w_year * year_sim
+        ) / denom
 
     ranked = sorted(
         [
             {
                 "user_id": profile.user_id,
                 "profile_id": profile.id,
-                "score": score(profile),
+                "score": score(profile),  # הישן
+                "ml_score": predict_match_probability(request.user, profile.user),  # החדש 🔥
                 "full_name": profile.user.first_name or profile.user.username,
                 "institution": profile.institution,
+                "city": profile.city,
                 "department": profile.department,
                 "year_of_study": profile.year_of_study,
             }
             for profile in candidates
         ],
-        key=lambda item: item["score"],
+        key=lambda item: item["ml_score"],
         reverse=True,
     )[:limit]
 

@@ -19,6 +19,7 @@ export function RegisterPage() {
 
     const [phoneNumber, setPhoneNumber] = useState("");
     const [institution, setInstitution] = useState("Hadassah");
+    const [city, setCity] = useState("");
     const [degreeType, setDegreeType] = useState("B.Sc");
     const [department, setDepartment] = useState("Computer Science");
     const [yearOfStudy, setYearOfStudy] = useState("3");
@@ -58,6 +59,7 @@ export function RegisterPage() {
             // 3) upsert profile (NO user_id)
             await upsertProfile({
                 institution: institution.trim(),
+                city: city.trim(),
                 degree_type: degreeType.trim(),
                 department: department.trim(),
                 year_of_study: yearOfStudy.trim(),
@@ -131,6 +133,15 @@ export function RegisterPage() {
                 <label>
                     Institution
                     <input value={institution} onChange={(e) => setInstitution(e.target.value)}/>
+                </label>
+
+                <label>
+                    City
+                    <input
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Jerusalem"
+                    />
                 </label>
 
                 <label>

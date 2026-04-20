@@ -11,6 +11,7 @@ class StudentProfile(models.Model):
     department = models.CharField(max_length=128)
     year_of_study = models.CharField(max_length=16)
     phone_number = models.CharField(max_length=32, blank=True, null=True)
+    city = models.CharField(max_length=100, blank=True, default="")
 
     cognitive_style = models.FloatField(blank=True, null=True)
     communication_style = models.FloatField(blank=True, null=True)

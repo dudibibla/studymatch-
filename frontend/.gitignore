@@ -22,3 +22,25 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python / Django
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+
+# Django DB (אם יש SQLite)
+db.sqlite3
+
+# ML (חשוב מאוד)
+backend/ml/data/
+backend/ml/models/
+
+# Python cache בכל הפרויקט
+backend/**/__pycache__/
+
+# OS
+Thumbs.db
