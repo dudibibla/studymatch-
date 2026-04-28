@@ -1,4 +1,5 @@
 import {useState} from "react";
+import "./LoginPage.css";
 import {useNavigate} from "react-router-dom";
 import {authLogin} from "../../api/auth.api";
 import {setRefreshToken, setToken, setUserId} from "../../utils/storage";
@@ -36,35 +37,37 @@ export function LoginPage() {
     }
 
     return (
-        <div style={{maxWidth: 520}}>
-            <h1>Login</h1>
+        <div className="login-page">
+            <div style={{maxWidth: 520}}>
+                <h1>Login</h1>
 
-            <form onSubmit={onSubmit} style={{display: "grid", gap: 10}}>
-                <label>
-                    Email
-                    <input
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email"
-                    />
-                </label>
+                <form onSubmit={onSubmit} style={{display: "grid", gap: 10}}>
+                    <label>
+                        Email
+                        <input
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your email"
+                        />
+                    </label>
 
-                <label>
-                    Password
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
-                    />
-                </label>
+                    <label>
+                        Password
+                        <input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="••••••••"
+                        />
+                    </label>
 
-                {err && <div style={{color: "crimson"}}>{err}</div>}
+                    {err && <div style={{color: "crimson"}}>{err}</div>}
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-            </form>
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+                </form>
+            </div>
         </div>
     );
 }

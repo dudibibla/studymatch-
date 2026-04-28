@@ -1,0 +1,54 @@
+:root {
+  --paper: #fff8e9;
+  --paper-2: #fff1d6;
+  --ink: #2d2118;
+  --soft-ink: #7b6655;
+  --orange: #f27645;
+  --yellow: #ffd38a;
+  --green: #7d9a63;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(255, 210, 160, 0.4), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(200, 150, 100, 0.25), transparent 40%),
+    #fff4e4;
+}
+
+/* קו מצויר כללי */
+.illu-card {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid rgba(45, 33, 24, 0.32);
+  box-shadow:
+    6px 7px 0 rgba(45, 33, 24, 0.09),
+    0 18px 38px rgba(92, 64, 35, 0.13);
+}
+
+.illu-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(45, 33, 24, 0.16);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.illu-title {
+  font-family: "Patrick Hand", "Nunito", cursive;
+  letter-spacing: 0.2px;
+}
+
+.illu-text {
+  color: var(--soft-ink);
+}
+
+.illu-button {
+  border: 2px solid rgba(45, 33, 24, 0.25) !important;
+  box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.12);
+}
+
+.illu-button:active {
+  transform: translateY(3px);
+  box-shadow: 1px 2px 0 rgba(45, 33, 24, 0.12);
+}

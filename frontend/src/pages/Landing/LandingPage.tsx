@@ -1,5 +1,6 @@
 // src/pages/Landing/LandingPage.tsx
 import { useEffect, useState } from "react";
+import "./LandingPage.css";
 import { Link } from "react-router-dom";
 import { getUserId } from "../../utils/storage";
 import { getProfile } from "../../api/profiles.api";
@@ -19,7 +20,6 @@ export function LandingPage() {
     let alive = true;
     setLoading(true);
 
-    // NO userId - /profiles/me
     getProfile()
       .then((p: any) => {
         if (!alive) return;
@@ -32,7 +32,7 @@ export function LandingPage() {
           p?.cognitive_style != null ||
           p?.communication_style != null ||
           p?.social_style != null ||
-          p?.motivation_style != null; // fixed field name
+          p?.motivation_style != null;
 
         setMode(hasTraits ? "logged_with_traits" : "logged_no_traits");
       })
@@ -52,51 +52,59 @@ export function LandingPage() {
 
   if (!userId) {
     return (
-      <div>
-        <h1>Welcome!</h1>
-        <p>You are browsing as Guest.</p>
+      <div className="landing-page">
+        <div>
+          <h1>Welcome!</h1>
+          <p>You are browsing as Guest.</p>
 
-        <Link to="/register">
-          <button type="button">Start</button>
-        </Link>
+          <Link to="/register">
+            <button type="button">Start</button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div>
-        <h1>Loading...</h1>
+      <div className="landing-page">
+        <div>
+          <h1>Loading...</h1>
+        </div>
       </div>
     );
   }
 
   if (mode === "logged_no_traits") {
     return (
-      <div>
-        <h1>Welcome {name ?? ""}</h1>
-        <p>Let’s get to know you better.</p>
+      <div className="landing-page">
+        <div>
+          <h1>Welcome {name ?? ""}</h1>
+          <p>Let’s get to know you better.</p>
 
-        <Link to="/questionnaire">
-          <button type="button">Start questionnaire</button>
-        </Link>
+          <Link to="/questionnaire">
+            <button type="button">Start questionnaire</button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <h1>Hello {name ?? ""}</h1>
-      <p>Ready to find a study match?</p>
+    <div className="landing-page">
+      <div>
+        <h1>Hello {name ?? ""}</h1>
+        <p>Ready to find a study match?</p>
 
-      <div style={{ display: "flex", gap: 10 }}>
-        <Link to="/matches">
-          <button type="button">New match request</button>
-        </Link>
+        <div style={{ display: "flex", gap: 10 }}>
+          <Link to="/matches">
+            <button type="button">New match request</button>
+          </Link>
 
-        <Link to="/status">
-          <button type="button">My statuses</button>
-        </Link>
+          <Link to="/status">
+            <button type="button">My statuses</button>
+          </Link>
+        </div>
       </div>
     </div>
   );

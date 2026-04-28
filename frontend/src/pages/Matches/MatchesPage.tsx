@@ -1,10 +1,14 @@
 import {useEffect, useMemo, useState} from "react";
-import {getSuggestionsMe} from "../../api/suggestions.api";
-import {Modal} from "../../components/ui/Modal";
-import {createMatchRequest} from "../../api/matchRequests.api";
-import {getToken} from "../../utils/storage";
+import "./MatchesPage.css";
 import {useNavigate} from "react-router-dom";
+
+import {getSuggestionsMe} from "../../api/suggestions.api";
+import {createMatchRequest} from "../../api/matchRequests.api";
 import {isApiError} from "../../api/client";
+import {getToken} from "../../utils/storage";
+
+import {Modal} from "../../components/ui/Modal";
+import {MatchCard} from "../../components/matches/MatchCard";
 
 type Candidate = {
     user_id: number;
@@ -15,6 +19,7 @@ type Candidate = {
     year_of_study?: string;
     score?: number;
     ml_score?: number;
+    final_score?: number;
 };
 
 export function MatchesPage() {
@@ -24,7 +29,6 @@ export function MatchesPage() {
 
     const [candidates, setCandidates] = useState<Candidate[]>([]);
 
-    // Modal state
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Candidate | null>(null);
     const [course, setCourse] = useState("");
@@ -108,7 +112,6 @@ export function MatchesPage() {
         } catch (e: any) {
             if (isApiError(e)) {
                 if (e.status === 401 || e.status === 403) {
-                    // כדי שלא יישאר מודאל פתוח אם מעבירים ל-login
                     setOpen(false);
                     setSelected(null);
                     nav("/login");
@@ -116,7 +119,6 @@ export function MatchesPage() {
                 }
 
                 if (e.status === 409) {
-                    // כבר קיימת בקשה פתוחה / כפילות → נסמן כ-pending ונמשיך רגיל
                     setSentTo((prev) => ({...prev, [selected.user_id]: "pending"}));
                     setOpen(false);
                     setSelected(null);
@@ -140,54 +142,38 @@ export function MatchesPage() {
     }
 
     return (
-        <div>
-            <h1>Matches</h1>
+        <div className="matches-page">
+            <section className="matches-shell">
+                <div className="matches-header">
+                    <div>
+                        <h1>Top Matches for You</h1>
+                        <p>Students who fit your study style and goals</p>
+                    </div>
+                    <button className="see-all-btn" type="button">
+                        See all →
+                    </button>
+                </div>
 
-            {loading && <p>Loading suggestions...</p>}
-            {err && <p style={{color: "crimson"}}>{err}</p>}
+                {loading && <p className="matches-state">Loading suggestions...</p>}
+                {err && <p className="matches-error">{err}</p>}
 
-            <div
-                style={{
-                    display: "grid",
-                    gap: 12,
-                    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                }}
-            >
-                {candidates.map((c) => {
-                    const already = sentTo[c.user_id];
-                    return (
-                        <div
-                            key={c.user_id}
-                            style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}
-                        >
-                            <div style={{fontWeight: 800}}>
-                                {c.full_name ? c.full_name : `User #${c.user_id}`}
-                            </div>
+                <div className="matches-grid">
+                    {candidates.map((c) => {
+                        const already = sentTo[c.user_id];
 
-                            <div style={{opacity: 0.8, marginTop: 4}}>
-                                {c.institution ?? ""}
-                                {c.city ? ` • ${c.city}` : ""}
-                                {c.department ? ` • ${c.department}` : ""}
-                                {c.year_of_study ? ` • Year ${c.year_of_study}` : ""}
-                            </div>
-                            <div style={{marginTop: 6, fontSize: 13, opacity: 0.8}}>
-                                {c.score !== undefined && (
-                                    <div>Score: {c.score.toFixed(2)}</div>
-                                )}
-                                {c.ml_score !== undefined && (
-                                    <div>ML Score: {c.ml_score.toFixed(2)}</div>
-                                )}
-                            </div>
-
-                            <div style={{marginTop: 10}}>
-                                <button type="button" disabled={!!already} onClick={() => openModal(c)}>
-                                    {already ? "Sent (Pending)" : "Send request"}
-                                </button>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                        return (
+                            <MatchCard
+                                key={c.user_id}
+                                user={c}
+                                disabled={!!already}
+                                onAction={() => {
+                                    if (!already) openModal(c);
+                                }}
+                            />
+                        );
+                    })}
+                </div>
+            </section>
 
             <Modal open={open} title="Send match request" onClose={() => setOpen(false)}>
                 {!selected ? null : (
@@ -197,9 +183,6 @@ export function MatchesPage() {
                             {titleLine ? (
                                 <div style={{fontWeight: 400, opacity: 0.75}}>{titleLine}</div>
                             ) : null}
-                            <div style={{fontSize: 12, opacity: 0.7}}>
-                                The request will be sent to this candidate.
-                            </div>
                         </div>
 
                         <label>
@@ -207,7 +190,7 @@ export function MatchesPage() {
                             <input
                                 value={course}
                                 onChange={(e) => setCourse(e.target.value)}
-                                placeholder="e.g. Databases / Algorithms / Calculus"
+                                placeholder="e.g. Databases / Algorithms"
                             />
                         </label>
 
@@ -216,21 +199,17 @@ export function MatchesPage() {
                             <input
                                 value={topic}
                                 onChange={(e) => setTopic(e.target.value)}
-                                placeholder="e.g. Normalization / Graphs / Integrals"
+                                placeholder="e.g. Graphs / Normalization"
                             />
                         </label>
 
-                        <div style={{display: "flex", gap: 10, marginTop: 6}}>
+                        <div style={{display: "flex", gap: 10}}>
                             <button type="button" disabled={!canSend || sending} onClick={onSend}>
                                 {sending ? "Sending..." : "Send"}
                             </button>
                             <button type="button" onClick={() => setOpen(false)}>
                                 Cancel
                             </button>
-                        </div>
-
-                        <div style={{fontSize: 12, opacity: 0.7}}>
-                            Validation: course 2–60 chars, topic up to 80 chars.
                         </div>
                     </div>
                 )}

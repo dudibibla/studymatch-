@@ -27,6 +27,7 @@ def _get_or_create_weights(user):
             "w_institution": 1.0,
             "w_department": 1.0,
             "w_year": 1.0,
+            "w_city": 1.5,
         },
     )
     return weights
@@ -134,16 +135,17 @@ def get_suggestions(request):
 
     def score(profile: StudentProfile) -> float:
         trait_diff = (
-            abs(me.cognitive_style - profile.cognitive_style)
-            + abs(me.communication_style - profile.communication_style)
-            + abs(me.social_style - profile.social_style)
-            + abs(me.motivation_style - profile.motivation_style)
+                abs(me.cognitive_style - profile.cognitive_style)
+                + abs(me.communication_style - profile.communication_style)
+                + abs(me.social_style - profile.social_style)
+                + abs(me.motivation_style - profile.motivation_style)
         )
         traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
 
         inst_sim = 1.0 if me.institution == profile.institution else 0.0
         if not me.city or not profile.city:
-            city_sim = 0.5  # fallback ניטרלי
+            city_sim = 0.5  # fallback
+
         else:
             city_sim = 1.0 if me.city == profile.city else 0.0
 
@@ -152,7 +154,7 @@ def get_suggestions(request):
 
         w_traits = float(weights.w_traits)
         w_inst = float(weights.w_institution)
-        w_city = float(getattr(weights, "w_city", 1.5))
+        w_city = float(weights.w_city)
         w_dept = float(weights.w_department)
         w_year = float(weights.w_year)
 
@@ -166,22 +168,30 @@ def get_suggestions(request):
                 + w_year * year_sim
         ) / denom
 
+    ranked_candidates = []
+
+    for profile in candidates:
+        s = score(profile)
+        ml = predict_match_probability(request.user, profile.user)
+
+        final = 0.7 * ml + 0.3 * s
+
+        ranked_candidates.append({
+            "user_id": profile.user_id,
+            "profile_id": profile.id,
+            "score": s,
+            "ml_score": ml,
+            "final_score": final,
+            "full_name": profile.user.first_name or profile.user.username,
+            "institution": profile.institution,
+            "city": profile.city,
+            "department": profile.department,
+            "year_of_study": profile.year_of_study,
+        })
+
     ranked = sorted(
-        [
-            {
-                "user_id": profile.user_id,
-                "profile_id": profile.id,
-                "score": score(profile),  # הישן
-                "ml_score": predict_match_probability(request.user, profile.user),  # החדש 🔥
-                "full_name": profile.user.first_name or profile.user.username,
-                "institution": profile.institution,
-                "city": profile.city,
-                "department": profile.department,
-                "year_of_study": profile.year_of_study,
-            }
-            for profile in candidates
-        ],
-        key=lambda item: item["ml_score"],
+        ranked_candidates,
+        key=lambda item: item["final_score"],
         reverse=True,
     )[:limit]
 

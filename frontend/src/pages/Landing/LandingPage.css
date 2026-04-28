@@ -1,0 +1,33 @@
+.landing-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 100px 32px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  color: #2b211b;
+
+  background:
+    linear-gradient(rgba(255, 244, 224, 0.35), rgba(255, 244, 224, 0.55)),
+    url("/assets/matches/backgrounds/home-background.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.landing-page > div {
+  width: min(760px, 100%);
+  padding: 44px 52px;
+  border-radius: 34px;
+  background: rgba(255, 250, 240, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(94, 63, 38, 0.16);
+  box-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
+}

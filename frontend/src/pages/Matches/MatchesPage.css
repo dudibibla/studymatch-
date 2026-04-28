@@ -1,0 +1,92 @@
+.matches-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  padding: 100px 32px 24px;
+
+  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  color: #2b211b;
+
+  background:
+    linear-gradient(rgba(255, 244, 224, 0.35), rgba(255, 244, 224, 0.55)),
+    url("/assets/matches/backgrounds/matches-background.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.matches-shell {
+    width: 100%;
+    max-height: calc(100vh - 124px);
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    padding: 36px 44px;
+    border-radius: 34px;
+
+    background: rgba(255, 250, 240, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    border: 1.5px solid rgba(94, 63, 38, 0.16);
+    box-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.matches-shell::-webkit-scrollbar {
+    display: none;
+}
+
+.matches-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.matches-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    color: #2b211b;
+}
+
+.matches-header p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #765f4e;
+}
+
+.see-all-btn {
+    border: none;
+    background: transparent;
+    color: #e76539;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 300px));
+    gap: 28px;
+    justify-content: start;
+    direction: ltr;
+}
+
+.matches-state {
+    font-weight: 800;
+    color: #745f4f;
+}
+
+.matches-error {
+    color: crimson;
+    font-weight: 800;
+}

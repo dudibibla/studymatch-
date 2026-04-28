@@ -1,34 +1,37 @@
-from __future__ import annotations
-
 import joblib
-import pandas as pd
+from pathlib import Path
 
-from ml.constants import FEATURE_COLUMNS
-from ml.feature_builder import build_pair_features
-from ml.model_registry import get_latest_model_metadata
+from .feature_builder import build_pair_features
+from .constants import FEATURE_COLUMNS
+
+_MODEL = None
 
 
-def load_latest_model():
-    metadata = get_latest_model_metadata()
-    if not metadata:
+def _load_model():
+    global _MODEL
+
+    if _MODEL is not None:
+        return _MODEL
+
+    model_path = Path("ml/models/matching_model.pkl")
+
+    if not model_path.exists():
         return None
 
-    model_path = metadata.get("model_path")
-    if not model_path:
-        return None
-
-    return joblib.load(model_path)
+    _MODEL = joblib.load(model_path)
+    return _MODEL
 
 
 def predict_match_probability(user_a, user_b) -> float:
-    model = load_latest_model()
+    model = _load_model()
     if model is None:
         return 0.0
 
     features = build_pair_features(user_a, user_b)
-    X = pd.DataFrame([[features[col] for col in FEATURE_COLUMNS]], columns=FEATURE_COLUMNS)
+
+    row = [features.get(col, 0.0) for col in FEATURE_COLUMNS]
 
     if hasattr(model, "predict_proba"):
-        return float(model.predict_proba(X)[0][1])
+        return float(model.predict_proba([row])[0][1])
 
-    return float(model.predict(X)[0])
+    return float(model.predict([row])[0])

@@ -13,12 +13,12 @@ class UserPreferenceWeights(models.Model):
     w_institution = models.FloatField(default=1.0)
     w_department = models.FloatField(default=1.0)
     w_year = models.FloatField(default=1.0)
+    w_city = models.FloatField(default=1.5)
 
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"Weights for {self.user.username}"
-
 
 class MatchRequest(models.Model):
     STATUS_CHOICES = [
