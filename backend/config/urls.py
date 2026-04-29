@@ -10,4 +10,5 @@ urlpatterns = [
     re_path(r"^match-requests/?", include("matching.match_requests_urls")),
     re_path(r"^match-sessions/?", include("matching.match_sessions_urls")),
     re_path(r"^session-feedback/?", include("feedback.urls")),
+    re_path(r"^chat/?", include("chat.urls")),
 ]
