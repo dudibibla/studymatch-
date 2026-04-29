@@ -1,111 +1,113 @@
-// src/pages/Landing/LandingPage.tsx
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 import "./LandingPage.css";
-import { Link } from "react-router-dom";
-import { getUserId } from "../../utils/storage";
-import { getProfile } from "../../api/profiles.api";
+import {Link} from "react-router-dom";
+import {getUserId} from "../../utils/storage";
+import {getProfile} from "../../api/profiles.api";
+import {ChatShowcase} from "../../components/chat/ChatShowcase";
 
 type Mode = "guest" | "logged_no_traits" | "logged_with_traits";
 
 export function LandingPage() {
-  const userId = getUserId();
+    const userId = getUserId();
 
-  const [mode, setMode] = useState<Mode>(userId ? "logged_no_traits" : "guest");
-  const [name, setName] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(!!userId);
+    const [mode, setMode] = useState<Mode>(userId ? "logged_no_traits" : "guest");
+    const [name, setName] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(!!userId);
 
-  useEffect(() => {
-    if (!userId) return;
+    useEffect(() => {
+        if (!userId) return;
 
-    let alive = true;
-    setLoading(true);
+        let alive = true;
+        setLoading(true);
 
-    getProfile()
-      .then((p: any) => {
-        if (!alive) return;
+        getProfile()
+            .then((p: any) => {
+                if (!alive) return;
 
-        const maybeName = p?.full_name ?? p?.user?.full_name ?? p?.user_full_name ?? null;
-        setName(maybeName);
+                const maybeName = p?.full_name ?? p?.user?.full_name ?? p?.user_full_name ?? null;
+                setName(maybeName);
 
-        const hasTraits =
-          !!p?.traits ||
-          p?.cognitive_style != null ||
-          p?.communication_style != null ||
-          p?.social_style != null ||
-          p?.motivation_style != null;
+                const hasTraits =
+                    !!p?.traits ||
+                    p?.cognitive_style != null ||
+                    p?.communication_style != null ||
+                    p?.social_style != null ||
+                    p?.motivation_style != null;
 
-        setMode(hasTraits ? "logged_with_traits" : "logged_no_traits");
-      })
-      .catch(() => {
-        if (!alive) return;
-        setMode("logged_no_traits");
-      })
-      .finally(() => {
-        if (!alive) return;
-        setLoading(false);
-      });
+                setMode(hasTraits ? "logged_with_traits" : "logged_no_traits");
+            })
+            .catch(() => {
+                if (!alive) return;
+                setMode("logged_no_traits");
+            })
+            .finally(() => {
+                if (!alive) return;
+                setLoading(false);
+            });
 
-    return () => {
-      alive = false;
-    };
-  }, [userId]);
+        return () => {
+            alive = false;
+        };
+    }, [userId]);
 
-  if (!userId) {
+    let headerTitle = "Welcome!";
+    let subTitle = "You are browsing as Guest.";
+
+    if (userId && !loading) {
+        if (mode === "logged_with_traits") {
+            headerTitle = `Hello ${name ?? ""}`;
+            subTitle = "Ready to find a study match?";
+        } else {
+            headerTitle = `Welcome ${name ?? ""}`;
+            subTitle = "Let’s get to know you better.";
+        }
+    }
+
     return (
-      <div className="landing-page">
-        <div>
-          <h1>Welcome!</h1>
-          <p>You are browsing as Guest.</p>
+        <div className="landing-page">
+            {loading && (
+                <div className="landing-card">
+                    <h1>Loading...</h1>
+                </div>
+            )}
 
-          <Link to="/register">
-            <button type="button">Start</button>
-          </Link>
+            {!loading && mode === "guest" && (
+                <div className="landing-card">
+                    <h1>{headerTitle}</h1>
+                    <p>{subTitle}</p>
+
+                    <Link to="/register">
+                        <button type="button">Start</button>
+                    </Link>
+                </div>
+            )}
+
+            {!loading && userId && mode === "logged_no_traits" && (
+                <div className="landing-card">
+                    <h1>{headerTitle}</h1>
+                    <p>{subTitle}</p>
+
+                    <Link to="/questionnaire">
+                        <button type="button">Start questionnaire</button>
+                    </Link>
+                </div>
+            )}
+
+            {!loading && userId && mode === "logged_with_traits" && (
+                <>
+                    <div className="wall-text">
+                        Ready to find a study match?
+                    </div>
+
+                    <ChatShowcase/>
+
+                    <div className="landing-actions">
+                        <Link to="/matches" className="match-arrow-link" title="New match request">
+                            →
+                        </Link>
+                    </div>
+                </>
+            )}
         </div>
-      </div>
     );
-  }
-
-  if (loading) {
-    return (
-      <div className="landing-page">
-        <div>
-          <h1>Loading...</h1>
-        </div>
-      </div>
-    );
-  }
-
-  if (mode === "logged_no_traits") {
-    return (
-      <div className="landing-page">
-        <div>
-          <h1>Welcome {name ?? ""}</h1>
-          <p>Let’s get to know you better.</p>
-
-          <Link to="/questionnaire">
-            <button type="button">Start questionnaire</button>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="landing-page">
-      <div>
-        <h1>Hello {name ?? ""}</h1>
-        <p>Ready to find a study match?</p>
-
-        <div style={{ display: "flex", gap: 10 }}>
-          <Link to="/matches">
-            <button type="button">New match request</button>
-          </Link>
-
-          <Link to="/status">
-            <button type="button">My statuses</button>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
 }

@@ -1,7 +1,7 @@
 :root {
   font-family: "Nunito", system-ui, Arial, sans-serif;
-  color: #213547;
-  background: #ffffff;
+  color: var(--ink);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -42,11 +42,17 @@ button {
   border: none;
   border-radius: 999px;
   padding: 12px 20px;
-  background: #e76539;
-  color: white;
+
+  background: var(--brand);
+  color: #fff8e9;
+
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 10px 22px rgba(231, 101, 57, 0.22);
+
+  box-shadow: 0 10px 22px rgba(196, 106, 45, 0.28);
+}
+button:hover {
+  background: var(--brand-soft);
 }
 
 button:disabled {
@@ -62,12 +68,12 @@ select {
   padding: 11px 14px;
   font: inherit;
   background: rgba(255, 255, 255, 0.72);
-  color: #2b211b;
+  color: var(--ink);
 }
 
 h1,
 h2,
 h3 {
-  color: #2b211b;
+  color: var(--ink);
   font-weight: 900;
 }

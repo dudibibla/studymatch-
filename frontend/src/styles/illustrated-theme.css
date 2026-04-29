@@ -1,25 +1,31 @@
 :root {
   --paper: #fff8e9;
   --paper-2: #fff1d6;
+  --paper-3: #fff4e4;
+
   --ink: #2d2118;
   --soft-ink: #7b6655;
-  --orange: #f27645;
-  --yellow: #ffd38a;
-  --green: #7d9a63;
+
+  --brand: #c46a2d;        /* כתום חמים */
+--brand-dark: #9c4f1f;   /* ללחיצה / shadow */
+--brand-soft: #d88a4b;   /* hover */
+--brand-light: #f0b27a;  /* accents */
+
+  --line: rgba(45, 33, 24, 0.28);
+  --shadow: rgba(92, 64, 35, 0.16);
 }
 
 body {
   background:
     radial-gradient(circle at 20% 25%, rgba(255, 210, 160, 0.4), transparent 40%),
     radial-gradient(circle at 80% 70%, rgba(200, 150, 100, 0.25), transparent 40%),
-    #fff4e4;
+    var(--paper-3);
 }
 
-/* קו מצויר כללי */
 .illu-card {
   position: relative;
   background: var(--paper);
-  border: 2px solid rgba(45, 33, 24, 0.32);
+  border: 2px solid var(--line);
   box-shadow:
     6px 7px 0 rgba(45, 33, 24, 0.09),
     0 18px 38px rgba(92, 64, 35, 0.13);
@@ -44,6 +50,8 @@ body {
 }
 
 .illu-button {
+  background: var(--brand);
+  color: var(--paper);
   border: 2px solid rgba(45, 33, 24, 0.25) !important;
   box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.12);
 }
