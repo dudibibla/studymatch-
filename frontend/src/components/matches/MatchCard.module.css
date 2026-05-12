@@ -1,7 +1,8 @@
 .card {
   position: relative;
   width: 100%;
-  min-width: 260px;
+  max-width: 270px;
+  min-width: 0;
   overflow: hidden;
   border-radius: 30px;
   background: #fff8e9;
@@ -27,7 +28,7 @@
 
 .imageArea {
   position: relative;
-  height: 220px;
+   height: 165px;
   width: 100%;
   overflow: hidden;
   background:
@@ -76,9 +77,9 @@
 .cartoonFace {
   position: absolute;
   left: 50%;
-  bottom: -9px;
-  width: 185px;
-  height: 214px;
+  bottom: -14px;
+  width: 145px;
+  height: 175px;
   transform: translateX(-50%);
   z-index: 3;
 }
@@ -204,43 +205,46 @@
 
 .actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .rejectBtn,
 .likeBtn {
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
-  cursor: pointer;
-  font-size: 30px;
-  font-weight: 900;
-  transition: transform 0.18s ease, opacity 0.18s ease;
-}
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #f5dfbd;
+  color: #4c3929;
+  border: 1.5px solid rgba(45, 33, 24, 0.16);
+  font-size: 13px;
+  font-weight: 800;
 
-.rejectBtn {
-  background: #fff7eb;
-  color: #3b2b22;
+  width: auto;
+  height: auto;
+  min-width: unset;
+
+  box-shadow: none;
+  cursor: pointer;
+  line-height: normal;
+  font-family: inherit;
 }
 
 .likeBtn {
-  background: linear-gradient(135deg, #ffad45, #f27645);
-  color: white;
+  color: #4c3929;
 }
 
 .rejectBtn:hover,
 .likeBtn:hover {
-  transform: translateY(-2px) rotate(-2deg);
+  transform: translateY(-1px);
 }
 
 .rejectBtn:disabled,
 .likeBtn:disabled {
-  cursor: not-allowed;
   opacity: 0.6;
-  transform: none;
+  cursor: not-allowed;
 }
+
 
 .card::after {
   content: "";

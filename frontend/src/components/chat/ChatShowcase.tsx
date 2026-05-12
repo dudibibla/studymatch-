@@ -203,9 +203,16 @@ export function ChatShowcase() {
                 )}
 
             </div>
-            <button className="fab" type="button" onClick={openComposer} title="Write a message">
-                +
-            </button>
+            {!composerOpen && (
+                <button
+                    className="fab"
+                    type="button"
+                    onClick={openComposer}
+                    title="Write a message"
+                >
+                    +
+                </button>
+            )}
         </div>
     );
 }

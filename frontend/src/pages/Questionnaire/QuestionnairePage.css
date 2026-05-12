@@ -1,9 +1,10 @@
+
 .questionnaire-page {
   position: fixed;
   inset: 0;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 100px 32px 24px;
+  padding: clamp(76px, 13vh, 100px) clamp(12px, 3.2vw, 32px) clamp(12px, 3vh, 24px);
 
   display: flex;
   align-items: flex-start;
@@ -23,12 +24,12 @@
 
 .questionnaire-page > div {
   width: min(820px, 100%);
-  max-height: calc(100vh - 124px);
+  max-height: calc(100dvh - clamp(92px, 16vh, 124px));
   overflow-y: auto;
   overflow-x: hidden;
 
-  padding: 36px 44px;
-  border-radius: 34px;
+  padding: clamp(22px, 4vw, 38px) clamp(16px, 4.5vw, 44px);
+  border-radius: clamp(24px, 4vw, 34px);
   background: rgba(255, 250, 240, 0.68);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -39,6 +40,43 @@
   -ms-overflow-style: none;
 }
 
-.questionnaire-page > div::-webkit-scrollbar {
-  display: none;
+.questionnaire-page > div::-webkit-scrollbar { display: none; }
+
+.questionnaire-page form { width: 100%; }
+
+.questionnaire-page label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.questionnaire-page input,
+.questionnaire-page textarea,
+.questionnaire-page select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.questionnaire-page h1 {
+  margin-top: 0;
+  font-size: clamp(26px, 4vw, 40px);
+}
+
+@media (max-width: 700px) {
+  .questionnaire-page { padding: 72px 10px 12px; }
+  .questionnaire-page > div {
+    width: 100%;
+    max-height: calc(100dvh - 84px);
+    padding: 22px 16px;
+    border-radius: 24px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .questionnaire-page { padding: 58px 14px 10px; }
+  .questionnaire-page > div {
+    max-height: calc(100dvh - 68px);
+    padding: 16px 20px;
+    border-radius: 22px;
+  }
 }

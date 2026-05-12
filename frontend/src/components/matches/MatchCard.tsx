@@ -50,13 +50,7 @@ export function MatchCard({user, disabled = false, onAction}: MatchCardProps) {
                 <p className={styles.details}>
                     {user.department ?? "Unknown"} • Year {user.year_of_study ?? "-"}
                 </p>
-
-                <div className={styles.tags}>
-                    <span>Study</span>
-                    <span>Similar Style</span>
-                    <span>Goals</span>
-                </div>
-
+                
                 <div className={styles.actions}>
                     <button
                         className={`${styles.rejectBtn} illu-button`}

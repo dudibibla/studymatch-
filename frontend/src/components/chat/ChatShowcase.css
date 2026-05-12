@@ -1,9 +1,9 @@
 /* ChatShowcase.css — CLEAN (glass window + black ink on wall) */
 
 .chat-hero {
-    width: min(75vw, 750px);
-    height: 68vh;
-    margin: 0 auto;
+    width: clamp(340px, 62vw, 750px);
+    height: clamp(520px, 74vh, 820px);
+    margin-top: -40px;
     border-radius: 0;
     overflow: visible;
 
@@ -53,12 +53,12 @@
     backdrop-filter: none;
 
     text-align: center;
-    display: flex;              /* במקום inline-flex */
+    display: flex; /* במקום inline-flex */
     flex-direction: column;
     align-items: center;
     gap: 6px;
 
-    max-width: 70%;
+    max-width: min(760px, 65%);
     min-width: 0;
 
     white-space: normal;
@@ -74,10 +74,10 @@
 }
 
 .message-text {
-    display: block;             /* במקום inline-block */
+    display: block; /* במקום inline-block */
     max-width: 100%;
 
-    font-size: 28px;
+    font-size: clamp(18px, 2.2vw, 28px);
     line-height: 1.25;
     font-weight: 800;
 
@@ -239,3 +239,92 @@
     cursor: pointer;
 }
 
+@media (max-width: 1100px) {
+    .chat-hero {
+        width: min(62vw, 620px);
+        height: clamp(360px, 52vh, 520px);
+    }
+
+    .chat-hero-inner {
+        height: 100%;
+    }
+
+    .chat-body {
+        gap: 10px;
+        padding-bottom: 82px;
+    }
+
+    .message-text {
+        font-size: clamp(17px, 2.2vw, 23px);
+        line-height: 1.22;
+    }
+
+    .bubble {
+        width: 100%;
+    }
+
+    .bubble-inner {
+        max-width: 88%;
+    }
+
+    .composer {
+        left: 18px;
+        right: 18px;
+        bottom: 8px;
+        padding: 8px;
+    }
+
+    .composer textarea {
+        min-height: 38px;
+        max-height: 80px;
+    }
+
+    .composer button {
+        height: 36px;
+        padding: 8px 14px;
+    }
+}
+
+@media (max-width: 900px) {
+    .chat-hero {
+        width: min(92vw, 420px);
+        height: min(58vh, 520px);
+    }
+
+    .chat-hero-inner {
+        height: 92%;
+    }
+
+    .message-text {
+        font-size: clamp(16px, 4vw, 22px);
+    }
+
+    .bubble-inner {
+        max-width: 88%;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .chat-hero {
+        height: 240px;
+        min-height: 240px;
+        max-height: 240px;
+        width: min(35vw, 350px);
+        margin-top: 60px;
+    }
+
+    .chat-hero-inner {
+        height: 100%;
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+    .chat-hero {
+        width: min(86vw, 760px);
+        height: min(68vh, 760px);
+    }
+
+    .chat-hero-inner {
+        height: 92%;
+    }
+}
