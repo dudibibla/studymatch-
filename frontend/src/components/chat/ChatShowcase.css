@@ -251,7 +251,7 @@
 
     .chat-body {
         gap: 10px;
-        padding-bottom: 82px;
+        padding: 82px;
     }
 
     .message-text {
@@ -306,15 +306,36 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
     .chat-hero {
-        height: 240px;
-        min-height: 240px;
-        max-height: 240px;
-        width: min(35vw, 350px);
-        margin-top: 60px;
-    }
+    width: min(38vw, 420px);
+
+    height: 210px;
+    min-height: 210px;
+    max-height: 210px;
+
+    margin-top: 58px;
+}
 
     .chat-hero-inner {
         height: 100%;
+    }
+
+    .chat-body {
+        gap: 8px;
+        padding-bottom: 70px;
+    }
+
+    .message-text {
+        font-size: clamp(14px, 1.5vw, 18px);
+        line-height: 1.08;
+    }
+
+    .fab {
+        width: 46px;
+        height: 46px;
+        font-size: 26px;
+
+        right: 18px;
+        bottom: 18px;
     }
 }
 
@@ -326,5 +347,72 @@
 
     .chat-hero-inner {
         height: 92%;
+    }
+}
+
+@media (max-width: 760px) and (min-height: 760px) and (orientation: portrait) {
+    .chat-hero {
+        width: min(92vw, 520px);
+        height: min(56vh, 560px);
+        margin-top: 0;
+    }
+
+    .chat-hero-inner {
+        height: 100%;
+    }
+
+    .bubble-inner {
+        max-width: 92%;
+    }
+
+    .message-text {
+        font-size: clamp(15px, 3.3vw, 20px);
+        line-height: 1.14;
+    }
+}
+
+@media (min-width: 850px) and (max-width: 950px) and (min-height: 1200px) and (orientation: portrait) {
+    .chat-hero {
+        width: min(82vw, 720px);
+        height: min(62vh, 760px);
+        margin-top: 0;
+    }
+
+    .chat-hero-inner {
+        height: 100%;
+    }
+
+    .bubble-inner {
+        max-width: 92%;
+    }
+
+    .message-text {
+        font-size: clamp(18px, 2.4vw, 26px);
+        line-height: 1.16;
+    }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .chat-hero {
+        width: min(94vw, 390px);
+        height: min(58vh, 520px);
+        margin-top: 20px;
+    }
+
+    .message-text {
+        font-size: clamp(14px, 4.2vw, 18px);
+        line-height: 1.12;
+    }
+
+    .bubble-inner {
+        max-width: 94%;
+    }
+
+    .fab {
+        width: 44px;
+        height: 44px;
+        font-size: 24px;
+        right: 22px;
+        bottom: 18px;
     }
 }

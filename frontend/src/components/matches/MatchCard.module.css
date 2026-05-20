@@ -1,17 +1,31 @@
+:root {
+  --card-scale: 0.9;
+}
+
 .card {
   position: relative;
+
   width: 100%;
-  max-width: 270px;
+  max-width: calc(270px * var(--card-scale));
   min-width: 0;
+
   overflow: hidden;
-  border-radius: 30px;
+
+  border-radius: calc(30px * var(--card-scale));
+
   background: #fff8e9;
+
   font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+
   transition: transform 0.22s ease, box-shadow 0.22s ease;
+
   border: 2px solid rgba(45, 33, 24, 0.34);
+
   box-shadow:
     6px 7px 0 rgba(45, 33, 24, 0.09),
     0 18px 38px rgba(92, 64, 35, 0.13);
+
+  transform-origin: top center;
 }
 
 .card:hover {
@@ -28,9 +42,12 @@
 
 .imageArea {
   position: relative;
-   height: 165px;
+
+  height: calc(165px * var(--card-scale));
   width: 100%;
+
   overflow: hidden;
+
   background:
     radial-gradient(circle at 15% 20%, rgba(255, 241, 200, 0.95), transparent 26%),
     radial-gradient(circle at 86% 22%, rgba(125, 154, 99, 0.52), transparent 28%),
@@ -41,120 +58,175 @@
 .imageArea::before {
   content: "";
   position: absolute;
-  inset: 18px;
-  border-radius: 28px;
+  inset: calc(18px * var(--card-scale));
+
+  border-radius: calc(28px * var(--card-scale));
+
   border: 2px dashed rgba(45, 33, 24, 0.18);
+
   background: rgba(255, 250, 242, 0.2);
 }
 
 .imageArea::after {
   content: "";
+
   position: absolute;
   inset: 0;
+
   opacity: 0.12;
+
   background-image:
     linear-gradient(90deg, #2d2118 1px, transparent 1px),
     linear-gradient(#2d2118 1px, transparent 1px);
-  background-size: 32px 32px;
+
+  background-size: calc(32px * var(--card-scale)) calc(32px * var(--card-scale));
 }
 
 .scoreBadge {
   position: absolute;
-  top: 15px;
-  left: 15px;
+
+  top: calc(15px * var(--card-scale));
+  left: calc(15px * var(--card-scale));
+
   z-index: 4;
-  padding: 8px 13px;
-  border-radius: 18px;
+
+  padding:
+    calc(8px * var(--card-scale))
+    calc(13px * var(--card-scale));
+
+  border-radius: calc(18px * var(--card-scale));
+
   background: #fff8e9;
+
   color: #f27645;
-  font-size: 23px;
+
+  font-size: calc(23px * var(--card-scale));
   font-weight: 900;
+
   border: 2px solid rgba(45, 33, 24, 0.22);
+
   box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.1);
+
   font-family: "Patrick Hand", "Nunito", cursive;
 }
 
 .cartoonFace {
   position: absolute;
+
   left: 50%;
-  bottom: -14px;
-  width: 145px;
-  height: 175px;
+  bottom: calc(-14px * var(--card-scale));
+
+  width: calc(145px * var(--card-scale));
+  height: calc(175px * var(--card-scale));
+
   transform: translateX(-50%);
+
   z-index: 3;
 }
 
 .hair {
   position: absolute;
-  left: 30px;
-  top: 12px;
-  width: 124px;
-  height: 96px;
+
+  left: calc(30px * var(--card-scale));
+  top: calc(12px * var(--card-scale));
+
+  width: calc(124px * var(--card-scale));
+  height: calc(96px * var(--card-scale));
+
   border-radius: 58% 42% 48% 52%;
+
   background: #3b2619;
+
   transform: rotate(-5deg);
+
   border: 2px solid rgba(45, 33, 24, 0.55);
 }
 
 .face {
   position: absolute;
-  left: 45px;
-  top: 46px;
-  width: 94px;
-  height: 106px;
+
+  left: calc(45px * var(--card-scale));
+  top: calc(46px * var(--card-scale));
+
+  width: calc(94px * var(--card-scale));
+  height: calc(106px * var(--card-scale));
+
   border-radius: 46% 46% 50% 50%;
+
   background: #f3c29b;
+
   border: 2px solid rgba(45, 33, 24, 0.38);
+
   box-shadow: inset 0 -8px 0 rgba(150, 75, 45, 0.1);
 }
 
 .eyeLeft,
 .eyeRight {
   position: absolute;
-  top: 42px;
-  width: 8px;
-  height: 8px;
+
+  top: calc(42px * var(--card-scale));
+
+  width: calc(8px * var(--card-scale));
+  height: calc(8px * var(--card-scale));
+
   border-radius: 50%;
+
   background: #2b211b;
 }
 
 .eyeLeft {
-  left: 25px;
+  left: calc(25px * var(--card-scale));
 }
 
 .eyeRight {
-  right: 25px;
+  right: calc(25px * var(--card-scale));
 }
 
 .smile {
   position: absolute;
-  left: 36px;
-  top: 67px;
-  width: 25px;
-  height: 13px;
-  border-bottom: 3px solid #7c3f2e;
+
+  left: calc(36px * var(--card-scale));
+  top: calc(67px * var(--card-scale));
+
+  width: calc(25px * var(--card-scale));
+  height: calc(13px * var(--card-scale));
+
+  border-bottom: calc(3px * var(--card-scale)) solid #7c3f2e;
+
   border-radius: 0 0 999px 999px;
 }
 
 .body {
   position: absolute;
-  left: 26px;
+
+  left: calc(26px * var(--card-scale));
   bottom: 0;
-  width: 134px;
-  height: 82px;
-  border-radius: 38px 38px 0 0;
+
+  width: calc(134px * var(--card-scale));
+  height: calc(82px * var(--card-scale));
+
+  border-radius: calc(38px * var(--card-scale))
+                   calc(38px * var(--card-scale))
+                   0 0;
+
   background: #7d9a63;
+
   border: 2px solid rgba(45, 33, 24, 0.35);
 }
 
 .content {
-  padding: 18px 22px 22px;
+  padding:
+    calc(18px * var(--card-scale))
+    calc(22px * var(--card-scale))
+    calc(22px * var(--card-scale));
 }
 
 .name {
   margin: 0;
+
   color: #2b211b;
-  font-size: 25px;
+
+  font-size: calc(25px * var(--card-scale));
   font-weight: 900;
 }
 
@@ -162,62 +234,91 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 8px;
-  width: 18px;
-  height: 18px;
+
+  margin-left: calc(8px * var(--card-scale));
+
+  width: calc(18px * var(--card-scale));
+  height: calc(18px * var(--card-scale));
+
   border-radius: 50%;
+
   background: #f27645;
+
   color: white;
-  font-size: 12px;
+
+  font-size: calc(12px * var(--card-scale));
+
   vertical-align: middle;
 }
 
 .meta {
-  margin: 8px 0 0;
+  margin: calc(8px * var(--card-scale)) 0 0;
+
   color: #725f50;
-  font-size: 15px;
+
+  font-size: calc(15px * var(--card-scale));
   font-weight: 700;
 }
 
 .details {
-  margin: 6px 0 0;
+  margin: calc(6px * var(--card-scale)) 0 0;
+
   color: #2f3b4d;
-  font-size: 15px;
+
+  font-size: calc(15px * var(--card-scale));
   font-weight: 800;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+
+  gap: calc(8px * var(--card-scale));
+
+  margin-top: calc(16px * var(--card-scale));
 }
 
 .tags span {
-  padding: 7px 11px;
+  padding:
+    calc(7px * var(--card-scale))
+    calc(11px * var(--card-scale));
+
   border-radius: 999px;
+
   background: #f5dfbd;
+
   color: #4c3929;
+
   border: 1.5px solid rgba(45, 33, 24, 0.16);
-  font-size: 13px;
+
+  font-size: calc(13px * var(--card-scale));
   font-weight: 800;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+
+  gap: calc(8px * var(--card-scale));
+
+  margin-top: calc(16px * var(--card-scale));
 }
 
 .rejectBtn,
 .likeBtn {
-  padding: 7px 11px;
+  padding:
+    calc(7px * var(--card-scale))
+    calc(11px * var(--card-scale));
+
   border-radius: 999px;
+
   background: #f5dfbd;
+
   color: #4c3929;
+
   border: 1.5px solid rgba(45, 33, 24, 0.16);
-  font-size: 13px;
+
+  font-size: calc(13px * var(--card-scale));
   font-weight: 800;
 
   width: auto;
@@ -225,8 +326,11 @@
   min-width: unset;
 
   box-shadow: none;
+
   cursor: pointer;
+
   line-height: normal;
+
   font-family: inherit;
 }
 
@@ -245,16 +349,62 @@
   cursor: not-allowed;
 }
 
-
 .card::after {
   content: "";
+
   position: absolute;
   inset: 0;
+
   pointer-events: none;
+
   opacity: 0.2;
 
   background-image:
     radial-gradient(rgba(45, 33, 24, 0.4) 1px, transparent 1px);
 
-  background-size: 12px 12px;
+  background-size:
+    calc(12px * var(--card-scale))
+    calc(12px * var(--card-scale));
+}
+
+/* Tablet portrait */
+@media (max-width: 1100px) and (orientation: portrait) {
+  :root {
+    --card-scale: 0.92;
+  }
+}
+
+/* Phone portrait */
+@media (max-width: 700px) and (orientation: portrait) {
+  :root {
+    --card-scale: 0.84;
+  }
+}
+
+/* Small phone */
+@media (max-width: 430px) and (orientation: portrait) {
+  :root {
+    --card-scale: 0.76;
+  }
+}
+
+/* Tablet / phone landscape */
+@media (orientation: landscape) and (max-height: 700px) {
+  :root {
+    --card-scale: 0.88;
+  }
+}
+
+/* Low landscape */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --card-scale: 0.78;
+  }
+}
+
+/* Very low landscape */
+@media (orientation: landscape) and (max-height: 380px) {
+  :root {
+    --card-scale: 0.68;
+  }
 }
