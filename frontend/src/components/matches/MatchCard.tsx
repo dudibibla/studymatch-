@@ -14,9 +14,10 @@ type MatchCardProps = {
     };
     disabled?: boolean;
     onAction?: () => void;
+    onReject?: () => void;
 };
 
-export function MatchCard({user, disabled = false, onAction}: MatchCardProps) {
+export function MatchCard({user, disabled = false, onAction, onReject}: MatchCardProps) {
     const rawScore = user.final_score ?? user.ml_score ?? user.score ?? 0;
     const percent = Math.max(0, Math.min(100, Math.round(rawScore * 100)));
 
@@ -56,6 +57,7 @@ export function MatchCard({user, disabled = false, onAction}: MatchCardProps) {
                         className={`${styles.rejectBtn} illu-button`}
                         type="button"
                         disabled={disabled}
+                        onClick={onReject}
                     >
                         ×
                     </button>

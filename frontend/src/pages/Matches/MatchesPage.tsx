@@ -61,7 +61,7 @@ export function MatchesPage() {
         setLoading(true);
         setErr(null);
 
-        getSuggestionsMe({limit: 10, same_institution: true, same_department: true})
+        getSuggestionsMe({limit: 20})
             .then((data: any) => {
                 setCandidates((data?.results ?? []) as Candidate[]);
             })
@@ -168,6 +168,9 @@ export function MatchesPage() {
                                 disabled={!!already}
                                 onAction={() => {
                                     if (!already) openModal(c);
+                                }}
+                                onReject={() => {
+                                    setCandidates((prev) => prev.filter((x) => x.user_id !== c.user_id));
                                 }}
                             />
                         );
