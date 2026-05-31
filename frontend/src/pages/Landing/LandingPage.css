@@ -31,12 +31,7 @@
     box-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
 }
 
-.landing-page > .chat-hero {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    backdrop-filter: none;
-}
+/* chat-hero card is now styled in ChatShowcase.css */
 
 .wall-text {
     position: absolute;
