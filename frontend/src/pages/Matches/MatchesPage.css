@@ -27,6 +27,7 @@
 }
 
 .matches-shell {
+    position: relative;
     width: var(--matches-shell-width);
     height: var(--matches-shell-height);
     box-sizing: border-box;
@@ -43,8 +44,17 @@
     margin-top: 22px;
 }
 
-.matches-shell::-webkit-scrollbar {
-    display: none;
+.matches-shell::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, rgba(255, 250, 240, 0.82));
+    pointer-events: none;
+    border-radius: 0 0 clamp(24px, 4vw, 34px) clamp(24px, 4vw, 34px);
+    z-index: 10;
 }
 
 .matches-header {
@@ -83,8 +93,6 @@
 .matches-grid {
     flex: 1 1 auto;
     min-height: 0;
-    align-items: start;
-    grid-auto-rows: auto;
 
     width: 100%;
     max-width: 1060px;
@@ -95,19 +103,19 @@
 
     display: grid;
     grid-template-columns: repeat(
-  auto-fit,
+  auto-fill,
   minmax(clamp(180px, 22vmin, 260px),
-  clamp(220px, 26vmin, 320px))
+  1fr)
 );
-    justify-content: start;
-    justify-items: start;
     align-content: start;
+    align-items: start;
 
     gap: 22px;
     padding: 14px 6px 18px;
 
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(45, 33, 24, 0.18) transparent;
+    -ms-overflow-style: -ms-autohiding-scrollbar;
 }
 
 .matches-state {
