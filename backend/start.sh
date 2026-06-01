@@ -4,6 +4,9 @@ set -e
 echo "Running migrations..."
 python manage.py migrate --noinput
 
+echo "Training ML model..."
+python ml/bootstrap_model.py
+
 echo "Seeding demo users..."
 python manage.py seed_demo_users
 

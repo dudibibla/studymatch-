@@ -142,30 +142,13 @@ def get_suggestions(request):
         traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
 
         inst_sim = 1.0 if me.institution == profile.institution else 0.0
-        if not me.city or not profile.city:
-            city_sim = 0.5  # fallback
-
-        else:
-            city_sim = 1.0 if me.city == profile.city else 0.0
-
+        city_sim = 0.5 if (not me.city or not profile.city) else (1.0 if me.city == profile.city else 0.0)
         dept_sim = 1.0 if me.department == profile.department else 0.0
         year_sim = 1.0 if me.year_of_study == profile.year_of_study else 0.0
 
-        w_traits = float(weights.w_traits)
-        w_inst = float(weights.w_institution)
-        w_city = float(weights.w_city)
-        w_dept = float(weights.w_department)
-        w_year = float(weights.w_year)
-
-        denom = (w_traits + w_inst + w_city + w_dept + w_year) or 1.0
-
-        return (
-                w_traits * traits_sim
-                + w_inst * inst_sim
-                + w_city * city_sim
-                + w_dept * dept_sim
-                + w_year * year_sim
-        ) / denom
+        # Traits are the primary signal; location adds bonus points
+        bonus = inst_sim * 0.15 + city_sim * 0.05 + dept_sim * 0.15 + year_sim * 0.05
+        return min(1.0, traits_sim + bonus)
 
     ranked_candidates = []
 
@@ -173,7 +156,7 @@ def get_suggestions(request):
         s = score(profile)
         ml = predict_match_probability(request.user, profile.user)
 
-        final = 0.7 * ml + 0.3 * s
+        final = 0.4 * ml + 0.6 * s
 
         ranked_candidates.append({
             "user_id": profile.user_id,
