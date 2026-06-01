@@ -111,4 +111,5 @@ def generate_and_train():
 
 
 if __name__ == "__main__":
-    generate_and_train()
+    path = generate_and_train()
+    print(f"[bootstrap] Done. Model at: {path}")

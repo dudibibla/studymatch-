@@ -156,7 +156,7 @@ def get_suggestions(request):
         s = score(profile)
         ml = predict_match_probability(request.user, profile.user)
 
-        final = 0.4 * ml + 0.6 * s
+        final = (0.4 * ml + 0.6 * s) if ml > 0.0 else s
 
         ranked_candidates.append({
             "user_id": profile.user_id,
