@@ -103,8 +103,8 @@ def get_suggestions(request):
         limit = 10
     limit = max(1, min(limit, 50))
 
-    same_institution = request.query_params.get("same_institution", "true").lower() == "true"
-    same_department = request.query_params.get("same_department", "true").lower() == "true"
+    same_institution = request.query_params.get("same_institution", "false").lower() == "true"
+    same_department = request.query_params.get("same_department", "false").lower() == "true"
 
     try:
         me = StudentProfile.objects.select_related("user").get(user=request.user)
@@ -125,7 +125,6 @@ def get_suggestions(request):
     if same_department:
         candidates = candidates.filter(department=me.department)
 
-    candidates = candidates.filter(degree_type=me.degree_type)
     candidates = candidates.filter(
         cognitive_style__isnull=False,
         communication_style__isnull=False,
