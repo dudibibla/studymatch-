@@ -12,8 +12,14 @@ export function ChatShowcase() {
     const [err, setErr] = useState<string | null>(null);
     const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
 
-    const lastId = items.length ? items[items.length - 1].id : undefined;
     const listRef = useRef<HTMLDivElement | null>(null);
+    const lastIdRef = useRef<number | undefined>(undefined);
+
+    useEffect(() => {
+        if (items.length) {
+            lastIdRef.current = items[items.length - 1].id;
+        }
+    }, [items]);
 
     async function loadInitial() {
         setErr(null);
@@ -28,29 +34,26 @@ export function ChatShowcase() {
         }
     }
 
-    async function pollNew() {
-        try {
-            const data = await listChatMessages(lastId, 50);
-            if (data.length) {
-                setItems((prev) => [...prev, ...data]);
-                requestAnimationFrame(() => {
-                    listRef.current?.scrollTo({
-                        top: listRef.current!.scrollHeight,
-                        behavior: "smooth",
-                    });
-                });
-            }
-        } catch {
-            // silent
-        }
-    }
-
     useEffect(() => {
         void loadInitial();
-        const t = setInterval(() => void pollNew(), 2500);
+        const t = setInterval(async () => {
+            try {
+                const data = await listChatMessages(lastIdRef.current, 50);
+                if (data.length) {
+                    setItems((prev) => [...prev, ...data]);
+                    requestAnimationFrame(() => {
+                        listRef.current?.scrollTo({
+                            top: listRef.current!.scrollHeight,
+                            behavior: "smooth",
+                        });
+                    });
+                }
+            } catch {
+                // silent
+            }
+        }, 2500);
         return () => clearInterval(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [lastId]);
+    }, []);
 
     const canSend = text.trim().length >= 1 && text.trim().length <= 500;
 
