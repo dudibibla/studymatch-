@@ -8,7 +8,7 @@ echo "Training ML model..."
 python ml/bootstrap_model.py
 
 echo "Seeding demo users..."
-python manage.py seed_demo_users
+python manage.py seed_demo_users --clear
 
 echo "Starting gunicorn..."
 exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2
