@@ -3,7 +3,6 @@ import "./LandingPage.css";
 import {Link} from "react-router-dom";
 import {getUserId} from "../../utils/storage";
 import {getProfile} from "../../api/profiles.api";
-import {ChatShowcase} from "../../components/chat/ChatShowcase";
 
 type Mode = "guest" | "logged_no_traits" | "logged_with_traits";
 
@@ -108,19 +107,22 @@ export function LandingPage() {
             )}
 
             {!loading && userId && mode === "logged_with_traits" && (
-                <>
-                    <div className="wall-text">
-                        Ready to find a study match?
-                    </div>
-
-                    <ChatShowcase/>
-
-                    <div className="landing-actions">
-                        <Link to="/matches" className="match-arrow-link" title="New match request">
-                            →
-                        </Link>
-                    </div>
-                </>
+                <div className="logged-hero">
+                    <h1 className="wall-text-animated">
+                        {["Ready", "to", "find", "a", "study", "match?"].map((word, i) => (
+                            <span
+                                key={i}
+                                className="wall-word"
+                                style={{ animationDelay: `${i * 0.13}s` }}
+                            >
+                                {word}
+                            </span>
+                        ))}
+                    </h1>
+                    <Link to="/matches" className="go-matches-btn">
+                        Go to Matches
+                    </Link>
+                </div>
             )}
         </div>
     );
