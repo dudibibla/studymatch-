@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from matching.models import UserPreferenceWeights
 from ml.predict import predict_match_probability
-from .models import StudentAnswer, StudentProfile
+from .models import DismissedSuggestion, StudentAnswer, StudentProfile
 from .serializers import StudentAnswersSubmitSerializer, StudentProfileSerializer
 
 COG = ["COG_1", "COG_2", "COG_3"]
@@ -122,7 +122,8 @@ def get_suggestions(request):
         )
 
     weights = _get_or_create_weights(request.user)
-    candidates = StudentProfile.objects.select_related("user").exclude(user=request.user)
+    dismissed_ids = DismissedSuggestion.objects.filter(user=request.user).values_list("dismissed_user_id", flat=True)
+    candidates = StudentProfile.objects.select_related("user").exclude(user=request.user).exclude(user_id__in=dismissed_ids)
 
     if same_institution:
         candidates = candidates.filter(institution=me.institution)
@@ -182,3 +183,16 @@ def get_suggestions(request):
     )[:limit]
 
     return Response({"count": len(ranked), "results": ranked})
+
+
+@api_view(["POST"])
+def dismiss_suggestion(request, user_id: int):
+    from django.contrib.auth.models import User
+
+    try:
+        target = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        return Response({"detail": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    DismissedSuggestion.objects.get_or_create(user=request.user, dismissed_user=target)
+    return Response(status=status.HTTP_204_NO_CONTENT)

@@ -38,3 +38,17 @@ class StudentAnswer(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.question_code}: {self.value}"
+
+
+class DismissedSuggestion(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="dismissed_suggestions")
+    dismissed_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="dismissed_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "dismissed_user"],
+                name="uq_dismissed_suggestion"
+            )
+        ]

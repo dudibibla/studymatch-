@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from "react";
 import "./MatchesPage.css";
 import {useNavigate} from "react-router-dom";
 
-import {getSuggestionsMe} from "../../api/suggestions.api";
+import {dismissSuggestion, getSuggestionsMe} from "../../api/suggestions.api";
 import {createMatchRequest} from "../../api/matchRequests.api";
 import {isApiError} from "../../api/client";
 import {getToken} from "../../utils/storage";
@@ -186,6 +186,7 @@ export function MatchesPage() {
                                 }}
                                 onReject={() => {
                                     setCandidates((prev) => prev.filter((x) => x.user_id !== c.user_id));
+                                    dismissSuggestion(c.user_id).catch(() => {});
                                 }}
                             />
                         );
