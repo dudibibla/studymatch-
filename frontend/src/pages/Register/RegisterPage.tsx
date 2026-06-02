@@ -20,11 +20,11 @@ export function RegisterPage() {
 
   // Step 2
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [institution, setInstitution] = useState("Hadassah");
+  const [institution, setInstitution] = useState("");
   const [city, setCity] = useState("");
-  const [degreeType, setDegreeType] = useState("B.Sc");
-  const [department, setDepartment] = useState("Computer Science");
-  const [yearOfStudy, setYearOfStudy] = useState("3");
+  const [degreeType, setDegreeType] = useState("");
+  const [department, setDepartment] = useState("");
+  const [yearOfStudy, setYearOfStudy] = useState("");
 
   const step1Valid =
     fullName.trim().length >= 2 &&
@@ -103,7 +103,7 @@ export function RegisterPage() {
                 <input
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Ron Asher"
+                  placeholder="Your full name"
                   autoComplete="name"
                   autoFocus
                 />
@@ -115,7 +115,7 @@ export function RegisterPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ron@example.com"
+                  placeholder="you@example.com"
                   autoComplete="email"
                 />
               </label>
