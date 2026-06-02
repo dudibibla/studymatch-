@@ -92,9 +92,13 @@
 }
 
 .topbar__link--active {
-  background: rgba(94, 63, 38, 0.18);
+  background: rgba(94, 63, 38, 0.26);
+  border-color: rgba(94, 63, 38, 0.45);
   color: #1a1008;
-  border-color: rgba(94, 63, 38, 0.3);
+}
+
+.topbar__link--active:hover {
+  background: rgba(94, 63, 38, 0.34);
 }
 
 .topbar__button {
