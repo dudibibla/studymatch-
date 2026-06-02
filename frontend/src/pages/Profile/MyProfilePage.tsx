@@ -120,8 +120,8 @@ export function MyProfilePage() {
                         {heroSub && <div className="profile-hero-sub">{heroSub}</div>}
                     </div>
                     {!editing && (
-                        <button type="button" className="profile-edit-fab" onClick={startEdit} title="Edit profile">
-                            ✏
+                        <button type="button" className="profile-edit-fab" onClick={startEdit}>
+                            Edit Profile
                         </button>
                     )}
                 </div>
