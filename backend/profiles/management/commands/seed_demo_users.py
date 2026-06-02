@@ -1,7 +1,7 @@
 """
 Usage (from backend/):
     python manage.py seed_demo_users
-    python manage.py seed_demo_users --clear   # delete all demo users first
+    python manage.py seed_demo_users --clear   # delete all seeded users first
 """
 import random
 from pathlib import Path
@@ -40,9 +40,13 @@ CITIES = [
 
 YEARS   = ["1", "2", "3", "4"]
 DEGREES = ["תואר ראשון", "תואר שני"]
+GENDERS = ["male", "female"]
 
-# Each archetype defines (center, spread) per style dimension.
-# Users in the same archetype will have similar styles → high match scores.
+EMAIL_DOMAINS = [
+    "gmail.com", "yahoo.com", "walla.co.il",
+    "hotmail.com", "outlook.com", "bezeqint.net",
+]
+
 ARCHETYPES = [
     {"name": "analytical",    "cognitive": (4.2, 0.4), "communication": (2.5, 0.4), "social": (2.3, 0.4), "motivation": (4.0, 0.4)},
     {"name": "collaborative", "cognitive": (2.8, 0.4), "communication": (4.3, 0.4), "social": (4.4, 0.4), "motivation": (3.5, 0.4)},
@@ -66,23 +70,49 @@ CSV_PATH = (
     Path(__file__).resolve().parents[3] / "ml" / "data" / "training_dataset.csv"
 )
 
-DEMO_TAG = "@demo.studymatch.com"
+_SEED_MARKER = "_seed"
+
+_HEB_MAP = {
+    'א': 'a',  'ב': 'b',  'ג': 'g',  'ד': 'd',  'ה': 'h',  'ו': 'v',
+    'ז': 'z',  'ח': 'ch', 'ט': 't',  'י': 'y',  'כ': 'k',  'ל': 'l',
+    'מ': 'm',  'נ': 'n',  'ס': 's',  'ע': 'a',  'פ': 'p',  'צ': 'tz',
+    'ק': 'k',  'ר': 'r',  'ש': 'sh', 'ת': 't',
+    'ך': 'k',  'ם': 'm',  'ן': 'n',  'ף': 'p',  'ץ': 'tz',
+}
+
+
+def _to_latin(name: str) -> str:
+    out = ''
+    for c in name:
+        if c == ' ':
+            out += '.'
+        elif c in _HEB_MAP:
+            out += _HEB_MAP[c]
+        elif c.isascii() and c.isalpha():
+            out += c.lower()
+    return out or 'user'
+
+
+def _phone(rng: random.Random) -> str:
+    prefix = rng.choice(["050", "052", "054", "055", "058"])
+    number = ''.join(str(rng.randint(0, 9)) for _ in range(7))
+    return f"{prefix}-{number}"
 
 
 class Command(BaseCommand):
-    help = "Seed demo users from training_dataset.csv into the database"
+    help = "Seed users from training_dataset.csv into the database"
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--clear",
             action="store_true",
-            help="Delete all existing demo users before seeding",
+            help="Delete all previously seeded users before seeding",
         )
 
     def handle(self, *args, **options):
         if options["clear"]:
-            deleted, _ = User.objects.filter(email__endswith=DEMO_TAG).delete()
-            self.stdout.write(self.style.WARNING(f"Deleted {deleted} demo records."))
+            deleted, _ = User.objects.filter(last_name=_SEED_MARKER).delete()
+            self.stdout.write(self.style.WARNING(f"Deleted {deleted} seeded records."))
 
         if not CSV_PATH.exists():
             self.stderr.write(f"CSV not found: {CSV_PATH}")
@@ -91,24 +121,27 @@ class Command(BaseCommand):
         df = pd.read_csv(CSV_PATH)
         all_names = set(df["user_a_name"].tolist() + df["user_b_name"].tolist())
 
-        # ── 1. Create users + profiles ────────────────────────────────────────
         user_map: dict[str, User] = {}
         created_count = 0
 
         for name in all_names:
             rng = random.Random(sum(ord(c) for c in name))
-            username = f"demo_{name.replace(' ', '_')}"
-            email    = f"{username}{DEMO_TAG}"
+
+            latin     = _to_latin(name)
+            suffix    = rng.randint(10, 99)
+            username  = f"{latin}{suffix}"
+            email     = f"{username}@{rng.choice(EMAIL_DOMAINS)}"
 
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={
                     "email":      email,
                     "first_name": name[:30],
+                    "last_name":  _SEED_MARKER,
                 },
             )
             if created:
-                user.set_password("Demo1234!")
+                user.set_password("Study1234!")
                 user.save()
                 created_count += 1
 
@@ -125,6 +158,8 @@ class Command(BaseCommand):
                     "year_of_study":       rng.choice(YEARS),
                     "city":                rng.choice(CITIES),
                     "degree_type":         rng.choice(DEGREES),
+                    "gender":              rng.choice(GENDERS),
+                    "phone_number":        _phone(rng),
                     "cognitive_style":     _style(*archetype["cognitive"]),
                     "communication_style": _style(*archetype["communication"]),
                     "social_style":        _style(*archetype["social"]),
@@ -133,14 +168,13 @@ class Command(BaseCommand):
             )
             user_map[name] = user
 
-        self.stdout.write(f"Users:  {created_count} created  ({len(user_map)} total in map)")
+        self.stdout.write(f"Users: {created_count} created  ({len(user_map)} total)")
 
-        # ── 2. Create match requests + sessions ───────────────────────────────
         req_created = session_created = 0
 
         for _, row in df.iterrows():
             name_a, name_b = row["user_a_name"], row["user_b_name"]
-            label = int(row["label"])
+            label  = int(row["label"])
             user_a = user_map.get(name_a)
             user_b = user_map.get(name_b)
             if not user_a or not user_b or user_a == user_b:
@@ -148,10 +182,7 @@ class Command(BaseCommand):
 
             rng = random.Random(sum(ord(c) for c in name_a + name_b))
 
-            if label == 1:
-                status = "accepted"
-            else:
-                status = rng.choice(["declined", "canceled", "pending"])
+            status = "accepted" if label == 1 else rng.choice(["declined", "canceled", "pending"])
 
             try:
                 req, req_new = MatchRequest.objects.get_or_create(
@@ -183,6 +214,6 @@ class Command(BaseCommand):
         )
         self.stdout.write(
             self.style.SUCCESS(
-                f"\nDone! {len(user_map)} users in DB. Login with any demo username + password 'Demo1234!'"
+                f"\nDone! {len(user_map)} users in DB. Password for all: Study1234!"
             )
         )
