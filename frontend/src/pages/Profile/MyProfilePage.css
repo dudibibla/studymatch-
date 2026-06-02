@@ -10,7 +10,7 @@
   align-items: flex-start;
   justify-content: center;
 
-  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  font-family: "Heebo", sans-serif;
   color: #2b211b;
 
   background:
@@ -47,7 +47,7 @@
 .profile-page label {
   display: grid;
   gap: 6px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .profile-page input,
@@ -75,11 +75,11 @@
   border-radius: 999px;
   border: 1.5px solid rgba(94,63,38,0.2);
   background: rgba(255,255,255,0.4);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
   color: #9c4f1f;
   cursor: pointer;
-  font-family: "Nunito", sans-serif;
+  font-family: "Heebo", sans-serif;
   min-width: unset;
   box-shadow: none;
 }
@@ -89,7 +89,7 @@
   background: rgba(255,255,255,0.4);
   border: 1.5px solid rgba(94,63,38,0.18);
   color: #7b6655;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 999px;
 }
 
@@ -100,7 +100,7 @@
   align-items: center;
   gap: 10px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: #9c4f1f;
   margin: 0 0 12px;
 }
@@ -131,7 +131,7 @@
 
 .profile-field__label {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #9c7060;
@@ -139,7 +139,7 @@
 
 .profile-field__value {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: #2b211b;
 }
 
@@ -147,7 +147,7 @@
   font-size: 13px;
   color: #7b6655;
 }
-.profile-no-traits a { color: #c46a2d; font-weight: 800; text-decoration: none; }
+.profile-no-traits a { color: #c46a2d; font-weight: 700; text-decoration: none; }
 .profile-no-traits a:hover { text-decoration: underline; }
 
 /* Trait bars */
