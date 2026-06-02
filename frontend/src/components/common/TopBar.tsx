@@ -36,10 +36,11 @@ export function TopBar() {
           </>
         ) : (
           <>
-            <Link to="/matches" className="topbar__link">Matches</Link>
-            <Link to="/status" className="topbar__link">Status</Link>
-            <Link to="/questionnaire" className="topbar__link">Questionnaire</Link>
-            <Link to="/me" className="topbar__link">Profile</Link>
+            <Link to="/matches" className="topbar__link">🎯 Matches</Link>
+            <Link to="/status" className="topbar__link">📅 My Sessions</Link>
+            <Link to="/questionnaire" className="topbar__link">🧬 My Type</Link>
+            <Link to="/chat" className="topbar__link">💬 Chat</Link>
+            <Link to="/me" className="topbar__link">👤 Profile</Link>
             <button type="button" className="topbar__link topbar__button" onClick={onLogout}>
               Logout
             </button>

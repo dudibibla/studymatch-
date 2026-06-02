@@ -108,6 +108,15 @@
   box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.1);
 
   font-family: "Patrick Hand", "Nunito", cursive;
+
+  cursor: help;
+
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.scoreBadge:hover {
+  background: #fff1d6;
+  transform: scale(1.07);
 }
 
 .cartoonFace {

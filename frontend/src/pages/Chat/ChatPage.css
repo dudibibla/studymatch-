@@ -1,0 +1,16 @@
+.chat-page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(76px, 13vh, 100px) clamp(12px, 3vw, 32px) clamp(12px, 3vh, 24px);
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(rgba(255, 244, 224, 0.35), rgba(255, 244, 224, 0.55)),
+        url("/assets/matches/backgrounds/general-background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}

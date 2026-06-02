@@ -72,13 +72,27 @@ export function LandingPage() {
             )}
 
             {!loading && mode === "guest" && (
-                <div className="landing-card">
-                    <h1>{headerTitle}</h1>
-                    <p>{subTitle}</p>
+                <div className="landing-card landing-card--hero">
+                    <div className="hero-badge">For students, by students</div>
+                    <h1 className="hero-title">Find your perfect study partner</h1>
+                    <p className="hero-subtitle">
+                        StudyMatch connects you with students who share your learning style,
+                        field of study, and schedule — so every session actually works.
+                    </p>
 
-                    <Link to="/register">
-                        <button type="button">Start</button>
+                    <div className="hero-proof">
+                        <span>Smart compatibility matching</span>
+                        <span>Real students, real results</span>
+                        <span>Free forever</span>
+                    </div>
+
+                    <Link to="/register" className="hero-cta">
+                        Get matched — it’s free
                     </Link>
+                    <p className="hero-login-hint">
+                        Already have an account?{" "}
+                        <Link to="/login" className="hero-link">Sign in</Link>
+                    </p>
                 </div>
             )}
 

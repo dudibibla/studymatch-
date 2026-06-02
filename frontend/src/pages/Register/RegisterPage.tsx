@@ -1,7 +1,6 @@
-// src/pages/Register/RegisterPage.tsx
 import { useState } from "react";
 import "./RegisterPage.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { upsertProfile } from "../../api/profiles.api";
 import { authLogin, authRegister } from "../../api/auth.api";
 import { setRefreshToken, setToken, setUserId } from "../../utils/storage";
@@ -9,15 +8,17 @@ import { setRefreshToken, setToken, setUserId } from "../../utils/storage";
 export function RegisterPage() {
   const nav = useNavigate();
 
+  const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  // Step 1
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  // Step 2
   const [phoneNumber, setPhoneNumber] = useState("");
   const [institution, setInstitution] = useState("Hadassah");
   const [city, setCity] = useState("");
@@ -25,18 +26,28 @@ export function RegisterPage() {
   const [department, setDepartment] = useState("Computer Science");
   const [yearOfStudy, setYearOfStudy] = useState("3");
 
-  const canSubmit =
+  const step1Valid =
     fullName.trim().length >= 2 &&
     email.trim().includes("@") &&
-    department.trim().length >= 2 &&
-    yearOfStudy.trim().length >= 1 &&
     password.length >= 6 &&
     password === confirmPassword;
+
+  const step2Valid =
+    institution.trim().length >= 2 &&
+    department.trim().length >= 2 &&
+    yearOfStudy.trim().length >= 1;
+
+  function onNext(e: React.FormEvent) {
+    e.preventDefault();
+    if (!step1Valid) return;
+    setErr(null);
+    setStep(2);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
-    if (!canSubmit) return;
+    if (!step1Valid || !step2Valid) return;
 
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedName = fullName.trim();
@@ -64,7 +75,7 @@ export function RegisterPage() {
         phone_number: phoneNumber.trim() || null,
       });
 
-      nav("/");
+      nav("/questionnaire");
     } catch (e: any) {
       setErr(e?.message ?? "Registration failed");
     } finally {
@@ -74,101 +85,143 @@ export function RegisterPage() {
 
   return (
     <div className="register-page">
-      <div style={{ maxWidth: 520 }}>
-        <h1>Register</h1>
+      <div>
+        <div className="register-steps">
+          <div className={`register-step-dot ${step >= 1 ? "register-step-dot--done" : ""}`}>1</div>
+          <div className={`register-step-line ${step >= 2 ? "register-step-line--done" : ""}`} />
+          <div className={`register-step-dot ${step >= 2 ? "register-step-dot--done" : ""}`}>2</div>
+        </div>
 
-        <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-          <label>
-            Full name
-            <input
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Ron Asher"
-              autoComplete="name"
-            />
-          </label>
+        {step === 1 && (
+          <>
+            <h1>Create your account</h1>
+            <p className="register-subtitle">Step 1 of 2 — basic info</p>
 
-          <label>
-            Email
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ron@test.com"
-              autoComplete="email"
-            />
-          </label>
+            <form onSubmit={onNext} style={{ display: "grid", gap: 10 }}>
+              <label>
+                Full name
+                <input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Ron Asher"
+                  autoComplete="name"
+                  autoFocus
+                />
+              </label>
 
-          <label>
-            Password (min 6)
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-          </label>
+              <label>
+                Email
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="ron@example.com"
+                  autoComplete="email"
+                />
+              </label>
 
-          <label>
-            Confirm password
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-          </label>
+              <label>
+                Password <span style={{ fontWeight: 400, fontSize: 12 }}>(min 6 characters)</span>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </label>
 
-          <label>
-            Phone number
-            <input
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="0541234567"
-              autoComplete="tel"
-            />
-          </label>
+              <label>
+                Confirm password
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </label>
 
-          <label>
-            Institution
-            <input value={institution} onChange={(e) => setInstitution(e.target.value)} />
-          </label>
+              {password && confirmPassword && password !== confirmPassword && (
+                <div className="register-hint">Passwords don't match.</div>
+              )}
 
-          <label>
-            City
-            <input
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder="Jerusalem"
-            />
-          </label>
+              {err && <div className="register-error">{String(err)}</div>}
 
-          <label>
-            Degree type
-            <input value={degreeType} onChange={(e) => setDegreeType(e.target.value)} />
-          </label>
+              <button type="submit" disabled={!step1Valid}>
+                Continue →
+              </button>
 
-          <label>
-            Department
-            <input value={department} onChange={(e) => setDepartment(e.target.value)} />
-          </label>
+              <p className="register-login-hint">
+                Already have an account? <Link to="/login">Sign in</Link>
+              </p>
+            </form>
+          </>
+        )}
 
-          <label>
-            Year of study
-            <input value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} />
-          </label>
+        {step === 2 && (
+          <>
+            <h1>Your study profile</h1>
+            <p className="register-subtitle">Step 2 of 2 — helps us find your best matches</p>
 
-          {!canSubmit && (
-            <div style={{ opacity: 0.75 }}>
-              Make sure email is valid, password is 6+ chars, and passwords match.
-            </div>
-          )}
+            <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
+              <label>
+                Institution
+                <input value={institution} onChange={(e) => setInstitution(e.target.value)} />
+              </label>
 
-          {err && <div style={{ color: "crimson" }}>{String(err)}</div>}
+              <label>
+                Department
+                <input value={department} onChange={(e) => setDepartment(e.target.value)} />
+              </label>
 
-          <button type="submit" disabled={!canSubmit || loading}>
-            {loading ? "Registering..." : "Register"}
-          </button>
-        </form>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <label>
+                  Year of study
+                  <input value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} />
+                </label>
+
+                <label>
+                  Degree
+                  <input value={degreeType} onChange={(e) => setDegreeType(e.target.value)} />
+                </label>
+              </div>
+
+              <label>
+                City
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Jerusalem"
+                />
+              </label>
+
+              <label>
+                Phone number <span style={{ fontWeight: 400, fontSize: 12 }}>(optional — used for WhatsApp coordination)</span>
+                <input
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="0541234567"
+                  autoComplete="tel"
+                />
+              </label>
+
+              {err && <div className="register-error">{String(err)}</div>}
+
+              <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+                <button
+                  type="button"
+                  className="register-back-btn"
+                  onClick={() => { setStep(1); setErr(null); }}
+                >
+                  ← Back
+                </button>
+
+                <button type="submit" disabled={!step2Valid || loading} style={{ flex: 1 }}>
+                  {loading ? "Creating account..." : "Finish & find matches"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
