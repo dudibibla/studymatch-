@@ -1,9 +1,9 @@
 // src/pages/Questionnaire/QuestionnairePage.tsx
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./QuestionnairePage.css";
 import { useNavigate } from "react-router-dom";
 import { getUserId } from "../../utils/storage";
-import { submitAnswers } from "../../api/answers.api";
+import { getAnswers, submitAnswers } from "../../api/answers.api";
 
 type Q = { code: string; text: string };
 
@@ -65,7 +65,20 @@ export function QuestionnairePage() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!userIdMaybe) return;
+    getAnswers()
+      .then((existing) => {
+        if (Object.keys(existing).length > 0) {
+          setAnswers(existing);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setInitialLoading(false));
+  }, []);
 
   if (!userIdMaybe) {
     return (
@@ -73,6 +86,16 @@ export function QuestionnairePage() {
         <div>
           <h1>Questionnaire</h1>
           <p>You must login first.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (initialLoading) {
+    return (
+      <div className="questionnaire-page">
+        <div style={{ maxWidth: 720 }}>
+          <p>Loading your previous answers...</p>
         </div>
       </div>
     );

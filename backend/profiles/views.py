@@ -54,8 +54,12 @@ def me_profile(request):
     return Response(StudentProfileSerializer(obj).data)
 
 
-@api_view(["POST"])
+@api_view(["GET", "POST"])
 def submit_answers(request):
+    if request.method == "GET":
+        answers = StudentAnswer.objects.filter(user=request.user).values("question_code", "value")
+        return Response({a["question_code"]: a["value"] for a in answers})
+
     serializer = StudentAnswersSubmitSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
