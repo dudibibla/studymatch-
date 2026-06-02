@@ -196,6 +196,12 @@
   font-weight: 700;
 }
 
+.profile-hint {
+  font-size: 12px;
+  color: #b7770d;
+  font-weight: 700;
+}
+
 @media (max-width: 500px) {
   .profile-grid { grid-template-columns: 1fr; }
   .profile-trait-label { width: 120px; }

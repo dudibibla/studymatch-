@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getProfile, upsertProfile } from "../../api/profiles.api";
 import type { Profile } from "../../api/profiles.api";
 import "./MyProfilePage.css";
+import { latinFieldError, phoneError } from "../../utils/validators";
 
 const TRAIT_LABELS: Record<string, string> = {
     "1": "Very low", "2": "Low", "3": "Moderate", "4": "High", "5": "Very high",
@@ -59,9 +60,23 @@ export function MyProfilePage() {
         setEditing(true);
     }
 
+    const institutionErr = latinFieldError("Institution", institution);
+    const departmentErr = latinFieldError("Department", department);
+    const cityErr = latinFieldError("City", city);
+    const phoneErr = phoneError(phoneNumber);
+
+    const saveValid =
+        !institutionErr &&
+        institution.trim().length >= 2 &&
+        !departmentErr &&
+        department.trim().length >= 2 &&
+        yearOfStudy !== "" &&
+        !cityErr &&
+        !phoneErr;
+
     async function onSave(e: React.FormEvent) {
         e.preventDefault();
-        if (!profile) return;
+        if (!profile || !saveValid) return;
         setSaveErr(null);
         setSaving(true);
         try {
@@ -184,28 +199,56 @@ export function MyProfilePage() {
                             Institution
                             <input value={institution} onChange={(e) => setInstitution(e.target.value)} />
                         </label>
+                        {institutionErr && <div className="profile-hint">{institutionErr}</div>}
+
                         <label>
                             Department
                             <input value={department} onChange={(e) => setDepartment(e.target.value)} />
                         </label>
+                        {departmentErr && <div className="profile-hint">{departmentErr}</div>}
+
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                             <label>
                                 Year of study
-                                <input value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} />
+                                <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)}>
+                                    <option value="">Select</option>
+                                    {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => (
+                                        <option key={y} value={String(y)}>{y}</option>
+                                    ))}
+                                </select>
                             </label>
                             <label>
                                 Degree
-                                <input value={degreeType} onChange={(e) => setDegreeType(e.target.value)} />
+                                <select value={degreeType} onChange={(e) => setDegreeType(e.target.value)}>
+                                    <option value="">Select</option>
+                                    <option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.A.">B.A.</option>
+                                    <option value="M.Sc.">M.Sc.</option>
+                                    <option value="M.A.">M.A.</option>
+                                    <option value="Ph.D.">Ph.D.</option>
+                                    <option value="LLB">LLB</option>
+                                    <option value="M.D.">M.D.</option>
+                                    <option value="Other">Other</option>
+                                </select>
                             </label>
                         </div>
+
                         <label>
                             City
                             <input value={city} onChange={(e) => setCity(e.target.value)} />
                         </label>
+                        {cityErr && <div className="profile-hint">{cityErr}</div>}
+
                         <label>
                             Phone number
-                            <input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="0541234567" />
+                            <input
+                                value={phoneNumber}
+                                onChange={(e) => setPhoneNumber(e.target.value)}
+                                placeholder="0541234567"
+                                maxLength={10}
+                            />
                         </label>
+                        {phoneErr && <div className="profile-hint">{phoneErr}</div>}
 
                         {saveErr && <div className="profile-error">{saveErr}</div>}
 
@@ -217,7 +260,7 @@ export function MyProfilePage() {
                             >
                                 Cancel
                             </button>
-                            <button type="submit" disabled={saving} style={{ flex: 1 }}>
+                            <button type="submit" disabled={!saveValid || saving} style={{ flex: 1 }}>
                                 {saving ? "Saving..." : "Save changes"}
                             </button>
                         </div>
