@@ -214,8 +214,6 @@
     border: 1.5px dashed rgba(94,63,38,0.2);
 }
 
-.status-empty__icon { font-size: 28px; flex-shrink: 0; }
-
 .status-empty p {
     font-size: 13px;
     color: #7b6655;

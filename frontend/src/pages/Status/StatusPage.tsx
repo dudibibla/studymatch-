@@ -391,7 +391,6 @@ export function StatusPage() {
 
                             {received.length === 0 ? (
                                 <div className="status-empty">
-                                    <span className="status-empty__icon">📭</span>
                                     <p>No incoming requests yet. Once someone sends you a match request it will appear here.</p>
                                 </div>
                             ) : (
@@ -440,7 +439,6 @@ export function StatusPage() {
 
                             {sent.length === 0 ? (
                                 <div className="status-empty">
-                                    <span className="status-empty__icon">📤</span>
                                     <p>You haven't sent any match requests yet. <a href="/matches">Browse matches</a> to get started.</p>
                                 </div>
                             ) : (
@@ -485,7 +483,6 @@ export function StatusPage() {
 
                             {openOrConfirmed.length === 0 ? (
                                 <div className="status-empty">
-                                    <span className="status-empty__icon">📅</span>
                                     <p>No active sessions. When a match request is accepted, a session will appear here to schedule a meeting.</p>
                                 </div>
                             ) : (

@@ -7,10 +7,9 @@ import { submitAnswers } from "../../api/answers.api";
 
 type Q = { code: string; text: string };
 
-const STEPS: { title: string; icon: string; description: string; questions: Q[] }[] = [
+const STEPS: { title: string; description: string; questions: Q[] }[] = [
   {
     title: "Learning Style",
-    icon: "🧠",
     description: "How you best absorb and process new information.",
     questions: [
       { code: "COG_1", text: "I prefer structured study plans over flexible ones." },
@@ -20,7 +19,6 @@ const STEPS: { title: string; icon: string; description: string; questions: Q[] 
   },
   {
     title: "Communication",
-    icon: "💬",
     description: "How you prefer to communicate and exchange ideas while studying.",
     questions: [
       { code: "COMM_1", text: "I find it helpful to talk through problems out loud." },
@@ -30,7 +28,6 @@ const STEPS: { title: string; icon: string; description: string; questions: Q[] 
   },
   {
     title: "Study Social Style",
-    icon: "🤝",
     description: "How you interact with others in a study environment.",
     questions: [
       { code: "SOC_1", text: "I enjoy studying with a partner rather than alone." },
@@ -40,7 +37,6 @@ const STEPS: { title: string; icon: string; description: string; questions: Q[] 
   },
   {
     title: "Motivation",
-    icon: "🎯",
     description: "What drives you to stay consistent and on track.",
     questions: [
       { code: "MOT_1", text: "Deadlines and time pressure help me focus." },
@@ -131,7 +127,6 @@ export function QuestionnairePage() {
 
         {/* Section header */}
         <div className="q-section-header">
-          <span className="q-section-icon">{current.icon}</span>
           <div>
             <h2 className="q-section-title">{current.title}</h2>
             <p className="q-section-desc">{current.description}</p>

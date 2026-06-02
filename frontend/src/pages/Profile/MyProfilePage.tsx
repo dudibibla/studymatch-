@@ -156,10 +156,10 @@ export function MyProfilePage() {
                             ) : (
                                 <div className="profile-traits">
                                     {[
-                                        { label: "🧠 Learning style", val: profile.cognitive_style },
-                                        { label: "💬 Communication", val: profile.communication_style },
-                                        { label: "🤝 Social style", val: profile.social_style },
-                                        { label: "🎯 Motivation", val: profile.motivation_style },
+                                        { label: "Learning style", val: profile.cognitive_style },
+                                        { label: "Communication", val: profile.communication_style },
+                                        { label: "Social style", val: profile.social_style },
+                                        { label: "Motivation", val: profile.motivation_style },
                                     ].map(({ label, val }) => (
                                         <div key={label} className="profile-trait-row">
                                             <span className="profile-trait-label">{label}</span>

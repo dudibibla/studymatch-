@@ -163,7 +163,6 @@ export function MatchesPage() {
 
                 {!loading && !err && candidates.length === 0 && (
                     <div className="matches-empty">
-                        <div className="matches-empty__icon">🎓</div>
                         <h2>No matches yet</h2>
                         <p>
                             We're still looking for students who match your study style.
