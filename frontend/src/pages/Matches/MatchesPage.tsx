@@ -154,11 +154,9 @@ export function MatchesPage() {
                         <h1>Top Matches for You</h1>
                         <p>Students who fit your study style and goals</p>
                     </div>
-                    {limit === 20 && (
-                        <button className="see-all-btn" type="button" onClick={() => setLimit(100)}>
-                            See all →
-                        </button>
-                    )}
+                    <button className="see-all-btn" type="button" onClick={() => setLimit(limit === 20 ? 100 : 20)}>
+                        {limit === 20 ? 'See all →' : '← See less'}
+                    </button>
                 </div>
 
                 {loading && <p className="matches-state">Loading suggestions...</p>}
