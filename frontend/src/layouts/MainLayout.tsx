@@ -16,7 +16,9 @@ export function MainLayout() {
             : { maxWidth: 1000, margin: "0 auto", padding: 16 }
         }
       >
-        <Outlet />
+        <div key={location.key} className="page-transition">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
