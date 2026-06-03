@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { TopBar } from "../components/common/TopBar";
+import { AccessibilityMenu } from "../components/common/AccessibilityMenu";
 
 export function MainLayout() {
   const location = useLocation();
@@ -8,6 +9,7 @@ export function MainLayout() {
   return (
     <div>
       <TopBar />
+      <AccessibilityMenu />
 
       <main
         style={
