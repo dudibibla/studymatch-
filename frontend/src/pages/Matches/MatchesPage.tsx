@@ -29,6 +29,7 @@ export function MatchesPage() {
 
     const [candidates, setCandidates] = useState<Candidate[]>([]);
     const [limit, setLimit] = useState(20);
+    const [search, setSearch] = useState("");
 
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Candidate | null>(null);
@@ -39,6 +40,15 @@ export function MatchesPage() {
     const [toast, setToast] = useState<string | null>(null);
 
     const token = getToken();
+
+    const filteredCandidates = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        if (!q) return candidates;
+        return candidates.filter((c) =>
+            [c.full_name, c.institution, c.city, c.department]
+                .some((field) => field?.toLowerCase().includes(q))
+        );
+    }, [candidates, search]);
 
     const courseTrimmed = course.trim();
     const topicTrimmed = topic.trim();
@@ -159,6 +169,16 @@ export function MatchesPage() {
                     </button>
                 </div>
 
+                <div className="matches-search-wrap">
+                    <input
+                        className="matches-search"
+                        type="search"
+                        placeholder="Search by name, department, city…"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
+
                 {loading && <p className="matches-state">Loading suggestions...</p>}
                 {err && <p className="matches-error">{err}</p>}
 
@@ -173,8 +193,12 @@ export function MatchesPage() {
                     </div>
                 )}
 
+                {!loading && !err && candidates.length > 0 && filteredCandidates.length === 0 && (
+                    <p className="matches-state">No results for "{search}"</p>
+                )}
+
                 <div className="matches-grid">
-                    {candidates.map((c) => {
+                    {filteredCandidates.map((c) => {
                         const already = sentTo[c.user_id];
 
                         return (

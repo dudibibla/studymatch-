@@ -5,6 +5,7 @@ import { upsertProfile } from "../../api/profiles.api";
 import { authLogin, authRegister } from "../../api/auth.api";
 import { setRefreshToken, setToken, setUserId } from "../../utils/storage";
 import { nameError, emailError, latinFieldError, phoneError } from "../../utils/validators";
+import { DEGREE_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
 
 export function RegisterPage() {
   const nav = useNavigate();
@@ -30,7 +31,6 @@ export function RegisterPage() {
   // computed errors
   const nameErr = nameError(fullName);
   const emailErr = emailError(email);
-  const institutionErr = latinFieldError("Institution", institution);
   const departmentErr = latinFieldError("Department", department);
   const cityErr = latinFieldError("City", city);
   const phoneErr = phoneError(phoneNumber);
@@ -44,8 +44,7 @@ export function RegisterPage() {
     password === confirmPassword;
 
   const step2Valid =
-    !institutionErr &&
-    institution.trim().length >= 2 &&
+    institution !== "" &&
     !departmentErr &&
     department.trim().length >= 2 &&
     yearOfStudy !== "" &&
@@ -183,9 +182,13 @@ export function RegisterPage() {
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
               <label>
                 Institution
-                <input value={institution} onChange={(e) => setInstitution(e.target.value)} />
+                <select value={institution} onChange={(e) => setInstitution(e.target.value)}>
+                  <option value="">Select institution</option>
+                  {INSTITUTION_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
               </label>
-              {institutionErr && <div className="register-hint">{institutionErr}</div>}
 
               <label>
                 Department
@@ -208,14 +211,9 @@ export function RegisterPage() {
                   Degree
                   <select value={degreeType} onChange={(e) => setDegreeType(e.target.value)}>
                     <option value="">Select</option>
-                    <option value="B.Sc.">B.Sc.</option>
-                    <option value="B.A.">B.A.</option>
-                    <option value="M.Sc.">M.Sc.</option>
-                    <option value="M.A.">M.A.</option>
-                    <option value="Ph.D.">Ph.D.</option>
-                    <option value="LLB">LLB</option>
-                    <option value="M.D.">M.D.</option>
-                    <option value="Other">Other</option>
+                    {DEGREE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
                   </select>
                 </label>
               </div>
