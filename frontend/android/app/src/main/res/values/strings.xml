@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StudyMatch</string>
+    <string name="title_activity_main">StudyMatch</string>
+    <string name="package_name">com.studymatch.app</string>
+    <string name="custom_url_scheme">com.studymatch.app</string>
+</resources>

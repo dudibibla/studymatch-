@@ -424,3 +424,30 @@
     padding: 10px;
     font-style: italic;
 }
+
+@media (max-width: 700px) {
+    .chat-hero {
+        width: 100%;
+        height: calc(100dvh - 84px);
+        border-radius: 22px;
+    }
+}
+
+@media (max-width: 430px) {
+    .chat-hero { border-radius: 18px; }
+    .chat-header { padding: 12px 14px 10px; }
+    .chat-body { padding: 12px 10px; gap: 8px; }
+    .composer { padding: 8px 10px; gap: 8px; }
+    .message-text { font-size: 13px; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+    .chat-hero {
+        width: min(680px, 96vw);
+        height: calc(100dvh - 68px);
+        border-radius: 18px;
+    }
+    .chat-header { padding: 10px 16px 8px; }
+    .chat-body { padding: 10px 14px; gap: 7px; }
+    .composer { padding: 7px 12px; }
+}
