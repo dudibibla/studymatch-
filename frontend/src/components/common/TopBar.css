@@ -30,7 +30,7 @@
   border: 1.5px solid rgba(94, 63, 38, 0.18);
   box-shadow: 0 14px 38px rgba(92, 64, 35, 0.16);
 
-  font-family: "Nunito", sans-serif;
+  font-family: "Heebo", sans-serif;
   box-sizing: border-box;
 
   overflow: hidden;
@@ -44,7 +44,7 @@
   white-space: nowrap;
 
   font-size: clamp(15px, 1.55vw, 22px);
-  font-weight: 900;
+  font-weight: 700;
   color: #2b211b;
 }
 
@@ -77,7 +77,7 @@
   background: rgba(255, 255, 255, 0.35);
   color: #2b211b;
 
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(10.5px, 0.95vw, 13px);
   line-height: 1;
   text-decoration: none;
@@ -89,6 +89,16 @@
 
 .topbar__link:hover {
   background: rgba(255, 235, 205, 0.8);
+}
+
+.topbar__link--active {
+  background: rgba(94, 63, 38, 0.26);
+  border-color: rgba(94, 63, 38, 0.45);
+  color: #1a1008;
+}
+
+.topbar__link--active:hover {
+  background: rgba(94, 63, 38, 0.34);
 }
 
 .topbar__button {

@@ -24,7 +24,13 @@ export function MatchCard({user, disabled = false, onAction, onReject}: MatchCar
     return (
         <article className={`${styles.card} illu-card ${disabled ? styles.disabled : ""}`}>
             <div className={styles.imageArea}>
-                <div className={styles.scoreBadge}>{percent}%</div>
+                <div
+                    className={styles.scoreBadge}
+                    title={`${percent}% compatibility — based on learning style, study habits, and field of study`}
+                    aria-label={`Compatibility score: ${percent}%`}
+                >
+                    {percent}%
+                </div>
 
                 <div className={styles.cartoonFace}>
                     <div className={styles.hair}/>

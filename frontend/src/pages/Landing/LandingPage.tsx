@@ -3,7 +3,6 @@ import "./LandingPage.css";
 import {Link} from "react-router-dom";
 import {getUserId} from "../../utils/storage";
 import {getProfile} from "../../api/profiles.api";
-import {ChatShowcase} from "../../components/chat/ChatShowcase";
 
 type Mode = "guest" | "logged_no_traits" | "logged_with_traits";
 
@@ -72,13 +71,27 @@ export function LandingPage() {
             )}
 
             {!loading && mode === "guest" && (
-                <div className="landing-card">
-                    <h1>{headerTitle}</h1>
-                    <p>{subTitle}</p>
+                <div className="landing-card landing-card--hero">
+                    <div className="hero-badge">For students, by students</div>
+                    <h1 className="hero-title">Find your perfect study partner</h1>
+                    <p className="hero-subtitle">
+                        StudyMatch connects you with students who share your learning style,
+                        field of study, and schedule — so every session actually works.
+                    </p>
 
-                    <Link to="/register">
-                        <button type="button">Start</button>
+                    <div className="hero-proof">
+                        <span>Smart compatibility matching</span>
+                        <span>Real students, real results</span>
+                        <span>Free forever</span>
+                    </div>
+
+                    <Link to="/register" className="hero-cta">
+                        Get matched — it’s free
                     </Link>
+                    <p className="hero-login-hint">
+                        Already have an account?{" "}
+                        <Link to="/login" className="hero-link">Sign in</Link>
+                    </p>
                 </div>
             )}
 
@@ -94,19 +107,22 @@ export function LandingPage() {
             )}
 
             {!loading && userId && mode === "logged_with_traits" && (
-                <>
-                    <div className="wall-text">
-                        Ready to find a study match?
-                    </div>
-
-                    <ChatShowcase/>
-
-                    <div className="landing-actions">
-                        <Link to="/matches" className="match-arrow-link" title="New match request">
-                            →
-                        </Link>
-                    </div>
-                </>
+                <div className="logged-hero">
+                    <h1 className="wall-text-animated">
+                        {["Ready", "to", "find", "a", "study", "match?"].map((word, i) => (
+                            <span
+                                key={i}
+                                className="wall-word"
+                                style={{ animationDelay: `${i * 0.13}s` }}
+                            >
+                                {word}
+                            </span>
+                        ))}
+                    </h1>
+                    <Link to="/matches" className="go-matches-btn">
+                        Go to Matches
+                    </Link>
+                </div>
             )}
         </div>
     );

@@ -7,6 +7,7 @@ import { QuestionnairePage } from "../pages/Questionnaire/QuestionnairePage";
 import { MatchesPage } from "../pages/Matches/MatchesPage";
 import { StatusPage } from "../pages/Status/StatusPage";
 import { LoginPage } from "../pages/Login/LoginPage";
+import { ChatPage } from "../pages/Chat/ChatPage";
 
 
 
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: "matches", element: <MatchesPage /> },
       { path: "status", element: <StatusPage /> },
       { path: "login", element: <LoginPage /> },
+      { path: "chat", element: <ChatPage /> },
     ],
   },
 ]);

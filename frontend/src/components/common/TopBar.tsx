@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { clearAuth, getUserId } from "../../utils/storage";
 import { useEffect, useState } from "react";
 import "./TopBar.css";
@@ -31,15 +31,16 @@ export function TopBar() {
       <nav className="topbar__nav">
         {!userId ? (
           <>
-            <Link to="/register" className="topbar__link">Register</Link>
-            <Link to="/login" className="topbar__link">Login</Link>
+            <NavLink to="/register" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Register</NavLink>
+            <NavLink to="/login" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Login</NavLink>
           </>
         ) : (
           <>
-            <Link to="/matches" className="topbar__link">Matches</Link>
-            <Link to="/status" className="topbar__link">Status</Link>
-            <Link to="/questionnaire" className="topbar__link">Questionnaire</Link>
-            <Link to="/me" className="topbar__link">Profile</Link>
+            <NavLink to="/matches" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Matches</NavLink>
+            <NavLink to="/status" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>My Sessions</NavLink>
+            <NavLink to="/questionnaire" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>My Type</NavLink>
+            <NavLink to="/chat" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Chat</NavLink>
+            <NavLink to="/me" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Profile</NavLink>
             <button type="button" className="topbar__link topbar__button" onClick={onLogout}>
               Logout
             </button>

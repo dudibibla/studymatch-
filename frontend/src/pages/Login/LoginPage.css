@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: center;
 
-  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  font-family: "Heebo", sans-serif;
   color: #2b211b;
 
   background:
@@ -47,7 +47,7 @@
 .login-page label {
   display: grid;
   gap: 6px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .login-page input,

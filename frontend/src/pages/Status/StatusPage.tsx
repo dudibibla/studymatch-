@@ -63,6 +63,7 @@ export function StatusPage() {
     });
 
     const [comment, setComment] = useState("");
+    const [activeTab, setActiveTab] = useState<"requests" | "sessions">("requests");
 
     const requestsById = useMemo(() => {
         const m = new Map<number, MatchRequest>();
@@ -342,254 +343,295 @@ export function StatusPage() {
         (s) => s.status === "open" || s.status === "confirmed"
     );
     const closed = sessions.filter((s) => s.status === "closed");
+    const pendingReceivedCount = received.filter((r) => r.status === "pending").length;
 
     return (
         <div className="status-page">
             <div style={{display: "grid", gap: 16}}>
-                <h1>Status</h1>
+                <div className="status-header-row">
+                    <h1>My Activity</h1>
+                    <button className="status-refresh-btn" type="button" onClick={() => void load()} title="Refresh">
+                        ↻ Refresh
+                    </button>
+                </div>
 
-                <button type="button" onClick={() => void load()}>
-                    Refresh
-                </button>
+                {loading && <p className="status-loading">Loading...</p>}
+                {err && <p className="status-err">{err}</p>}
 
-                {loading && <p>Loading...</p>}
-                {err && <p style={{color: "crimson"}}>{err}</p>}
+                {/* Tab bar */}
+                <div className="status-tabs">
+                    <button
+                        type="button"
+                        className={`status-tab ${activeTab === "requests" ? "status-tab--active" : ""}`}
+                        onClick={() => setActiveTab("requests")}
+                    >
+                        Requests
+                        {pendingReceivedCount > 0 && (
+                            <span className="status-tab-badge">{pendingReceivedCount}</span>
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        className={`status-tab ${activeTab === "sessions" ? "status-tab--active" : ""}`}
+                        onClick={() => setActiveTab("sessions")}
+                    >
+                        Sessions
+                        {openOrConfirmed.length > 0 && (
+                            <span className="status-tab-badge">{openOrConfirmed.length}</span>
+                        )}
+                    </button>
+                </div>
 
-                {/* Sent */}
-                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                    <h2 style={{marginTop: 0}}>Sent requests</h2>
+                {/* ── REQUESTS TAB ── */}
+                {activeTab === "requests" && (
+                    <>
+                        {/* Received */}
+                        <section>
+                            <h2 className="status-section-title">Received requests</h2>
 
-                    {sent.length === 0 ? (
-                        <p style={{opacity: 0.8}}>No sent requests.</p>
-                    ) : (
-                        <div style={{display: "grid", gap: 10}}>
-                            {sent.map((r) => (
-                                <div
-                                    key={r.id}
-                                    style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                                >
-                                    <div style={{fontWeight: 800}}>
-                                        {r.target_name ?? `User #${r.target_user_id}`}{" "}
-                                        <span style={{opacity: 0.7}}>({r.status})</span>
-                                    </div>
-
-                                    <div style={{opacity: 0.85, marginTop: 4}}>
-                                        Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
-                                    </div>
-
-                                    <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
-                                        <button
-                                            type="button"
-                                            disabled={r.status !== "pending"}
-                                            onClick={() => onCancel(r.id)}
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
+                            {received.length === 0 ? (
+                                <div className="status-empty">
+                                    <p>No incoming requests yet. Once someone sends you a match request it will appear here.</p>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
-                {/* Received */}
-                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                    <h2 style={{marginTop: 0}}>Received requests</h2>
-
-                    {received.length === 0 ? (
-                        <p style={{opacity: 0.8}}>No received requests.</p>
-                    ) : (
-                        <div style={{display: "grid", gap: 10}}>
-                            {received.map((r) => (
-                                <div
-                                    key={r.id}
-                                    style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                                >
-                                    <div style={{fontWeight: 800}}>
-                                        {r.requester_name ?? `User #${r.requester_user_id}`}{" "}
-                                        <span style={{opacity: 0.7}}>({r.status})</span>
-                                    </div>
-
-                                    <div style={{opacity: 0.85, marginTop: 4}}>
-                                        Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
-                                    </div>
-
-                                    <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
-                                        <button
-                                            type="button"
-                                            disabled={r.status !== "pending"}
-                                            onClick={() => onRespond(r.id, "accept")}
-                                        >
-                                            Accept
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={r.status !== "pending"}
-                                            onClick={() => onRespond(r.id, "decline")}
-                                        >
-                                            Decline
-                                        </button>
-                                    </div>
+                            ) : (
+                                <div style={{display: "grid", gap: 10}}>
+                                    {received.map((r) => (
+                                        <div key={r.id} className="status-card">
+                                            <div className="status-card__top">
+                                                <span className="status-card__name">
+                                                    {r.requester_name ?? `User #${r.requester_user_id}`}
+                                                </span>
+                                                <span className={`status-badge status-badge--${r.status}`}>
+                                                    {r.status}
+                                                </span>
+                                            </div>
+                                            <div className="status-card__meta">
+                                                Course: <strong>{r.course ?? "-"}</strong>
+                                                {r.topic ? <span> · {r.topic}</span> : null}
+                                            </div>
+                                            <div className="status-card__actions">
+                                                <button
+                                                    type="button"
+                                                    className="status-btn status-btn--accept"
+                                                    disabled={r.status !== "pending"}
+                                                    onClick={() => onRespond(r.id, "accept")}
+                                                >
+                                                    Accept
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="status-btn status-btn--decline"
+                                                    disabled={r.status !== "pending"}
+                                                    onClick={() => onRespond(r.id, "decline")}
+                                                >
+                                                    Decline
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                            )}
+                        </section>
 
-                {/* Sessions */}
-                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                    <h2 style={{marginTop: 0}}>Sessions</h2>
+                        {/* Sent */}
+                        <section>
+                            <h2 className="status-section-title">Sent requests</h2>
 
-                    {sessions.length === 0 ? (
-                        <p style={{opacity: 0.8}}>No sessions yet.</p>
-                    ) : (
-                        <div style={{display: "grid", gap: 10}}>
-                            {openOrConfirmed.map((s) => {
-                                const hasProposal = !!s.proposed_time && !!s.proposed_place;
-
-                                return (
-                                    <div
-                                        key={s.id}
-                                        style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                                    >
-                                        <div style={{fontWeight: 800}}>
-                                            {otherNameForSession(s) ?? `Session #${s.id}`}{" "}
-                                            <span style={{opacity: 0.7}}>({s.status})</span>
+                            {sent.length === 0 ? (
+                                <div className="status-empty">
+                                    <p>You haven't sent any match requests yet. <a href="/matches">Browse matches</a> to get started.</p>
+                                </div>
+                            ) : (
+                                <div style={{display: "grid", gap: 10}}>
+                                    {sent.map((r) => (
+                                        <div key={r.id} className="status-card">
+                                            <div className="status-card__top">
+                                                <span className="status-card__name">
+                                                    {r.target_name ?? `User #${r.target_user_id}`}
+                                                </span>
+                                                <span className={`status-badge status-badge--${r.status}`}>
+                                                    {r.status}
+                                                </span>
+                                            </div>
+                                            <div className="status-card__meta">
+                                                Course: <strong>{r.course ?? "-"}</strong>
+                                                {r.topic ? <span> · {r.topic}</span> : null}
+                                            </div>
+                                            <div className="status-card__actions">
+                                                <button
+                                                    type="button"
+                                                    className="status-btn"
+                                                    disabled={r.status !== "pending"}
+                                                    onClick={() => onCancel(r.id)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </div>
                                         </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    </>
+                )}
 
-                                        {/* ✅ Badge קטן */}
-                                        {s.status === "confirmed" ? (
-                                            <div style={{marginTop: 6, fontSize: 12, fontWeight: 700}}>
-                                                ✅ Meeting confirmed
+                {/* ── SESSIONS TAB ── */}
+                {activeTab === "sessions" && (
+                    <>
+                        <section>
+                            <h2 className="status-section-title">Active sessions</h2>
+
+                            {openOrConfirmed.length === 0 ? (
+                                <div className="status-empty">
+                                    <p>No active sessions. When a match request is accepted, a session will appear here to schedule a meeting.</p>
+                                </div>
+                            ) : (
+                                <div style={{display: "grid", gap: 10}}>
+                                    {openOrConfirmed.map((s) => {
+                                        const hasProposal = !!s.proposed_time && !!s.proposed_place;
+
+                                        return (
+                                            <div key={s.id} className="status-card">
+                                                <div className="status-card__top">
+                                                    <span className="status-card__name">
+                                                        {otherNameForSession(s) ?? `Session #${s.id}`}
+                                                    </span>
+                                                    <span className={`status-badge status-badge--${s.status}`}>
+                                                        {s.status === "confirmed" ? "Confirmed" : "Scheduling"}
+                                                    </span>
+                                                </div>
+
+                                                {s.status === "confirmed" && (
+                                                    <div className="status-confirmed-notice">
+                                                        Meeting confirmed
+                                                    </div>
+                                                )}
+                                                {s.status === "open" && hasProposal && (
+                                                    <div className="status-card__meta">
+                                                        Proposal pending confirmation
+                                                    </div>
+                                                )}
+
+                                                {s.proposed_time && (
+                                                    <div className="status-card__meta">
+                                                        When: <strong>{formatTime(s.proposed_time)}</strong>
+                                                    </div>
+                                                )}
+                                                {s.proposed_place && (
+                                                    <div className="status-card__meta">
+                                                        Where: <strong>{s.proposed_place}</strong>
+                                                    </div>
+                                                )}
+
+                                                <div style={{marginTop: 10, display: "grid", gap: 8}}>
+                                                    <label style={{display: "grid", gap: 4}}>
+                                                        <span>Proposed time</span>
+                                                        <input
+                                                            type="datetime-local"
+                                                            value={proposal[s.id]?.time ?? ""}
+                                                            onChange={(e) =>
+                                                                setProposal((p) => ({
+                                                                    ...p,
+                                                                    [s.id]: {time: e.target.value, place: p[s.id]?.place ?? ""},
+                                                                }))
+                                                            }
+                                                        />
+                                                    </label>
+                                                    <label style={{display: "grid", gap: 4}}>
+                                                        <span>Proposed place</span>
+                                                        <input
+                                                            type="text"
+                                                            value={proposal[s.id]?.place ?? ""}
+                                                            onChange={(e) =>
+                                                                setProposal((p) => ({
+                                                                    ...p,
+                                                                    [s.id]: {time: p[s.id]?.time ?? "", place: e.target.value},
+                                                                }))
+                                                            }
+                                                        />
+                                                    </label>
+                                                </div>
+
+                                                <div className="status-card__actions">
+                                                    <button
+                                                        type="button"
+                                                        className="status-btn"
+                                                        disabled={s.status === "closed"}
+                                                        onClick={() => onUpdateSession(s.id)}
+                                                    >
+                                                        Update proposal
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="status-btn status-btn--accept"
+                                                        disabled={!hasProposal || s.status === "closed"}
+                                                        onClick={() => onConfirmSession(s.id)}
+                                                    >
+                                                        Confirm
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="status-btn status-btn--decline"
+                                                        disabled={!hasProposal || s.status === "closed"}
+                                                        onClick={() => onDeclineProposal(s.id)}
+                                                    >
+                                                        Decline proposal
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="status-btn status-btn--close"
+                                                        disabled={s.status !== "confirmed"}
+                                                        onClick={() => onCloseSession(s.id)}
+                                                    >
+                                                        Mark complete
+                                                    </button>
+                                                    {(s.status === "open" || s.status === "confirmed") && (
+                                                        <button
+                                                            type="button"
+                                                            className="status-btn status-btn--whatsapp"
+                                                            onClick={() => void onWhatsApp(s.id)}
+                                                        >
+                                                            WhatsApp
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
-                                        ) : s.status === "open" && hasProposal ? (
-                                            <div style={{marginTop: 6, fontSize: 12, fontWeight: 600, opacity: 0.85}}>
-                                                ⏳ Proposal ready — waiting for confirmations
-                                            </div>
-                                        ) : (
-                                            <div style={{marginTop: 6, fontSize: 12, opacity: 0.75}}>
-                                                ✍️ Set a time and place to confirm
-                                            </div>
-                                        )}
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </section>
 
-                                        {s.proposed_time && (
-                                            <div style={{marginTop: 6, opacity: 0.85}}>
-                                                Time: {formatTime(s.proposed_time)}
-                                            </div>
-                                        )}
-
-                                        {s.proposed_place && (
-                                            <div style={{opacity: 0.85}}>
-                                                Place: {s.proposed_place}
-                                            </div>
-                                        )}
-
-                                        <div style={{opacity: 0.85, marginTop: 4}}>
-                                            match_request_id: {s.match_request_id}
-                                        </div>
-
-                                        <div style={{marginTop: 10, display: "grid", gap: 8}}>
-                                            <label style={{display: "grid", gap: 4}}>
-                                                <span>Proposed time</span>
-                                                <input
-                                                    type="datetime-local"
-                                                    value={proposal[s.id]?.time ?? ""}
-                                                    onChange={(e) =>
-                                                        setProposal((p) => ({
-                                                            ...p,
-                                                            [s.id]: {time: e.target.value, place: p[s.id]?.place ?? ""},
-                                                        }))
-                                                    }
-                                                />
-                                            </label>
-
-                                            <label style={{display: "grid", gap: 4}}>
-                                                <span>Proposed place</span>
-                                                <input
-                                                    type="text"
-                                                    value={proposal[s.id]?.place ?? ""}
-                                                    onChange={(e) =>
-                                                        setProposal((p) => ({
-                                                            ...p,
-                                                            [s.id]: {time: p[s.id]?.time ?? "", place: e.target.value},
-                                                        }))
-                                                    }
-                                                />
-                                            </label>
-                                        </div>
-
-                                        <div style={{marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap"}}>
-                                            <button
-                                                type="button"
-                                                disabled={s.status === "closed"}
-                                                onClick={() => onUpdateSession(s.id)}
-                                            >
-                                                Update proposal
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                disabled={!hasProposal || s.status === "closed"}
-                                                onClick={() => onConfirmSession(s.id)}
-                                            >
-                                                Confirm
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                disabled={!hasProposal || s.status === "closed"}
-                                                onClick={() => onDeclineProposal(s.id)}
-                                            >
-                                                Decline proposal
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                disabled={s.status !== "confirmed"}
-                                                onClick={() => onCloseSession(s.id)}
-                                            >
-                                                Close
-                                            </button>
-                                        </div>
-
-                                        {(s.status === "open" || s.status === "confirmed") && (
-                                            <button type="button" onClick={() => void onWhatsApp(s.id)}>
-                                                WhatsApp
-                                            </button>
-                                        )}
-                                    </div>
-                                );
-                            })}
-
-                            {closed.length > 0 && (
-                                <>
-                                    <h3 style={{margin: "12px 0 0"}}>Closed sessions</h3>
+                        {closed.length > 0 && (
+                            <section>
+                                <h2 className="status-section-title">Past sessions</h2>
+                                <div style={{display: "grid", gap: 10}}>
                                     {closed.map((s) => (
-                                        <div
-                                            key={s.id}
-                                            style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                                        >
-                                            <div style={{fontWeight: 800}}>
-                                                {otherNameForSession(s) ?? `Session #${s.id}`}{" "}
-                                                <span style={{opacity: 0.7}}>(closed)</span>
+                                        <div key={s.id} className="status-card status-card--closed">
+                                            <div className="status-card__top">
+                                                <span className="status-card__name">
+                                                    {otherNameForSession(s) ?? `Session #${s.id}`}
+                                                </span>
+                                                <span className="status-badge status-badge--closed">
+                                                    Completed
+                                                </span>
                                             </div>
-
-                                            <div style={{opacity: 0.85, marginTop: 4}}>
-                                                close_reason: {s.close_reason ?? "-"}
-                                            </div>
-
-                                            <div style={{marginTop: 8, display: "flex", gap: 8}}>
-                                                <button type="button" onClick={() => openFeedback(s.id)}>
+                                            <div className="status-card__actions">
+                                                <button
+                                                    type="button"
+                                                    className="status-btn"
+                                                    onClick={() => openFeedback(s.id)}
+                                                >
                                                     Add / View feedback
                                                 </button>
                                             </div>
                                         </div>
                                     ))}
-                                </>
-                            )}
-                        </div>
-                    )}
-                </section>
+                                </div>
+                            </section>
+                        )}
+                    </>
+                )}
 
                 <Modal
                     open={fbOpen}

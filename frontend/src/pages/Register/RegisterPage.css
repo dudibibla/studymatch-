@@ -10,7 +10,7 @@
   align-items: flex-start;
   justify-content: center;
 
-  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  font-family: "Heebo", sans-serif;
   color: #2b211b;
 
   background:
@@ -47,7 +47,7 @@
 .register-page label {
   display: grid;
   gap: 6px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .register-page input,
@@ -60,6 +60,86 @@
 .register-page h1 {
   margin-top: 0;
   font-size: clamp(26px, 4vw, 40px);
+}
+
+/* Step indicator */
+.register-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 22px;
+}
+
+.register-step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  border: 2px solid rgba(94,63,38,0.22);
+  color: #7b6655;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.register-step-dot--done {
+  background: #c46a2d;
+  border-color: #c46a2d;
+  color: #fff8e9;
+}
+
+.register-step-line {
+  flex: 1;
+  height: 3px;
+  background: rgba(94,63,38,0.15);
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.register-step-line--done { background: #c46a2d; }
+
+.register-subtitle {
+  margin: -4px 0 14px;
+  font-size: 13px;
+  color: #9c7060;
+  font-weight: 700;
+}
+
+.register-hint {
+  font-size: 12px;
+  color: #b7770d;
+  font-weight: 700;
+}
+
+.register-error {
+  color: crimson;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.register-login-hint {
+  text-align: center;
+  font-size: 13px;
+  color: #7b6655;
+  margin: 4px 0 0;
+}
+
+.register-login-hint a {
+  color: #c46a2d;
+  font-weight: 700;
+  text-decoration: none;
+}
+.register-login-hint a:hover { text-decoration: underline; }
+
+.register-back-btn {
+  background: rgba(255,255,255,0.4);
+  border: 1.5px solid rgba(94,63,38,0.18);
+  color: #7b6655;
+  font-weight: 700;
 }
 
 @media (max-width: 700px) {

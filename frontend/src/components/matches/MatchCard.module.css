@@ -15,7 +15,7 @@
 
   background: #fff8e9;
 
-  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  font-family: "Heebo", sans-serif;
 
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 
@@ -101,13 +101,22 @@
   color: #f27645;
 
   font-size: calc(23px * var(--card-scale));
-  font-weight: 900;
+  font-weight: 700;
 
   border: 2px solid rgba(45, 33, 24, 0.22);
 
   box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.1);
 
-  font-family: "Patrick Hand", "Nunito", cursive;
+  font-family: "Heebo", sans-serif;
+
+  cursor: help;
+
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.scoreBadge:hover {
+  background: #fff1d6;
+  transform: scale(1.07);
 }
 
 .cartoonFace {
@@ -227,7 +236,7 @@
   color: #2b211b;
 
   font-size: calc(25px * var(--card-scale));
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .verify {
@@ -266,7 +275,7 @@
   color: #2f3b4d;
 
   font-size: calc(15px * var(--card-scale));
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tags {
@@ -292,7 +301,7 @@
   border: 1.5px solid rgba(45, 33, 24, 0.16);
 
   font-size: calc(13px * var(--card-scale));
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .actions {
@@ -319,7 +328,7 @@
   border: 1.5px solid rgba(45, 33, 24, 0.16);
 
   font-size: calc(13px * var(--card-scale));
-  font-weight: 800;
+  font-weight: 700;
 
   width: auto;
   height: auto;

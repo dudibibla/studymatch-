@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./Modal.css";
 
 export function Modal({
   open,
@@ -14,38 +15,15 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.45)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-        zIndex: 50,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: "min(560px, 100%)",
-          background: "white",
-          borderRadius: 12,
-          padding: 16,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{title}</h2>
-          <div style={{ marginInlineStart: "auto" }}>
-            <button type="button" onClick={onClose}>
-              ✕
-            </button>
-          </div>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="modal-title">{title}</h2>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
         </div>
-
-        <div style={{ marginTop: 12 }}>{children}</div>
+        <div className="modal-body">{children}</div>
       </div>
     </div>
   );

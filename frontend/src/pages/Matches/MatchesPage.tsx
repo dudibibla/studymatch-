@@ -35,6 +35,7 @@ export function MatchesPage() {
     const [topic, setTopic] = useState("");
     const [sending, setSending] = useState(false);
     const [sentTo, setSentTo] = useState<Record<number, "pending">>({});
+    const [toast, setToast] = useState<string | null>(null);
 
     const token = getToken();
 
@@ -108,6 +109,9 @@ export function MatchesPage() {
 
             setSentTo((prev) => ({...prev, [selected.user_id]: "pending"}));
             setOpen(false);
+            const name = selected.full_name ?? `User #${selected.user_id}`;
+            setToast(`Match request sent to ${name}! ♥`);
+            setTimeout(() => setToast(null), 3500);
             setSelected(null);
         } catch (e: any) {
             if (isApiError(e)) {
@@ -157,6 +161,17 @@ export function MatchesPage() {
                 {loading && <p className="matches-state">Loading suggestions...</p>}
                 {err && <p className="matches-error">{err}</p>}
 
+                {!loading && !err && candidates.length === 0 && (
+                    <div className="matches-empty">
+                        <h2>No matches yet</h2>
+                        <p>
+                            We're still looking for students who match your study style.
+                            Make sure your profile and questionnaire are complete to improve results.
+                        </p>
+                        <a href="/me" className="matches-empty__cta">Complete my profile →</a>
+                    </div>
+                )}
+
                 <div className="matches-grid">
                     {candidates.map((c) => {
                         const already = sentTo[c.user_id];
@@ -177,6 +192,8 @@ export function MatchesPage() {
                     })}
                 </div>
             </section>
+
+            {toast && <div className="matches-toast">{toast}</div>}
 
             <Modal open={open} title="Send match request" onClose={() => setOpen(false)}>
                 {!selected ? null : (
