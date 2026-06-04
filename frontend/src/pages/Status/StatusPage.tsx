@@ -3,6 +3,7 @@ import {getUserId} from "../../utils/storage";
 import {Modal} from "../../components/ui/Modal";
 import {useNavigate} from "react-router-dom";
 import {isApiError} from "../../api/client";
+import "./StatusPage.css";
 
 import {
     cancelRequest,
@@ -84,9 +85,11 @@ export function StatusPage() {
 
     if (!userIdMaybe) {
         return (
-            <div>
-                <h1>Status</h1>
-                <p>Please login first.</p>
+            <div className="status-page">
+                <div>
+                    <h1>Status</h1>
+                    <p>Please login first.</p>
+                </div>
             </div>
         );
     }
@@ -341,385 +344,387 @@ export function StatusPage() {
     const closed = sessions.filter((s) => s.status === "closed");
 
     return (
-        <div style={{display: "grid", gap: 16}}>
-            <h1>Status</h1>
+        <div className="status-page">
+            <div style={{display: "grid", gap: 16}}>
+                <h1>Status</h1>
 
-            <button type="button" onClick={() => void load()}>
-                Refresh
-            </button>
+                <button type="button" onClick={() => void load()}>
+                    Refresh
+                </button>
 
-            {loading && <p>Loading...</p>}
-            {err && <p style={{color: "crimson"}}>{err}</p>}
+                {loading && <p>Loading...</p>}
+                {err && <p style={{color: "crimson"}}>{err}</p>}
 
-            {/* Sent */}
-            <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                <h2 style={{marginTop: 0}}>Sent requests</h2>
+                {/* Sent */}
+                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
+                    <h2 style={{marginTop: 0}}>Sent requests</h2>
 
-                {sent.length === 0 ? (
-                    <p style={{opacity: 0.8}}>No sent requests.</p>
-                ) : (
-                    <div style={{display: "grid", gap: 10}}>
-                        {sent.map((r) => (
-                            <div
-                                key={r.id}
-                                style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                            >
-                                <div style={{fontWeight: 800}}>
-                                    {r.target_name ?? `User #${r.target_user_id}`}{" "}
-                                    <span style={{opacity: 0.7}}>({r.status})</span>
-                                </div>
-
-                                <div style={{opacity: 0.85, marginTop: 4}}>
-                                    Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
-                                </div>
-
-                                <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
-                                    <button
-                                        type="button"
-                                        disabled={r.status !== "pending"}
-                                        onClick={() => onCancel(r.id)}
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </section>
-
-            {/* Received */}
-            <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                <h2 style={{marginTop: 0}}>Received requests</h2>
-
-                {received.length === 0 ? (
-                    <p style={{opacity: 0.8}}>No received requests.</p>
-                ) : (
-                    <div style={{display: "grid", gap: 10}}>
-                        {received.map((r) => (
-                            <div
-                                key={r.id}
-                                style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
-                            >
-                                <div style={{fontWeight: 800}}>
-                                    {r.requester_name ?? `User #${r.requester_user_id}`}{" "}
-                                    <span style={{opacity: 0.7}}>({r.status})</span>
-                                </div>
-
-                                <div style={{opacity: 0.85, marginTop: 4}}>
-                                    Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
-                                </div>
-
-                                <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
-                                    <button
-                                        type="button"
-                                        disabled={r.status !== "pending"}
-                                        onClick={() => onRespond(r.id, "accept")}
-                                    >
-                                        Accept
-                                    </button>
-                                    <button
-                                        type="button"
-                                        disabled={r.status !== "pending"}
-                                        onClick={() => onRespond(r.id, "decline")}
-                                    >
-                                        Decline
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </section>
-
-            {/* Sessions */}
-            <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
-                <h2 style={{marginTop: 0}}>Sessions</h2>
-
-                {sessions.length === 0 ? (
-                    <p style={{opacity: 0.8}}>No sessions yet.</p>
-                ) : (
-                    <div style={{display: "grid", gap: 10}}>
-                        {openOrConfirmed.map((s) => {
-                            const hasProposal = !!s.proposed_time && !!s.proposed_place;
-
-                            return (
+                    {sent.length === 0 ? (
+                        <p style={{opacity: 0.8}}>No sent requests.</p>
+                    ) : (
+                        <div style={{display: "grid", gap: 10}}>
+                            {sent.map((r) => (
                                 <div
-                                    key={s.id}
+                                    key={r.id}
                                     style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
                                 >
                                     <div style={{fontWeight: 800}}>
-                                        {otherNameForSession(s) ?? `Session #${s.id}`}{" "}
-                                        <span style={{opacity: 0.7}}>({s.status})</span>
+                                        {r.target_name ?? `User #${r.target_user_id}`}{" "}
+                                        <span style={{opacity: 0.7}}>({r.status})</span>
                                     </div>
-
-                                    {/* ✅ Badge קטן */}
-                                    {s.status === "confirmed" ? (
-                                        <div style={{marginTop: 6, fontSize: 12, fontWeight: 700}}>
-                                            ✅ Meeting confirmed
-                                        </div>
-                                    ) : s.status === "open" && hasProposal ? (
-                                        <div style={{marginTop: 6, fontSize: 12, fontWeight: 600, opacity: 0.85}}>
-                                            ⏳ Proposal ready — waiting for confirmations
-                                        </div>
-                                    ) : (
-                                        <div style={{marginTop: 6, fontSize: 12, opacity: 0.75}}>
-                                            ✍️ Set a time and place to confirm
-                                        </div>
-                                    )}
-
-                                    {s.proposed_time && (
-                                        <div style={{marginTop: 6, opacity: 0.85}}>
-                                            Time: {formatTime(s.proposed_time)}
-                                        </div>
-                                    )}
-
-                                    {s.proposed_place && (
-                                        <div style={{opacity: 0.85}}>
-                                            Place: {s.proposed_place}
-                                        </div>
-                                    )}
 
                                     <div style={{opacity: 0.85, marginTop: 4}}>
-                                        match_request_id: {s.match_request_id}
+                                        Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
                                     </div>
 
-                                    <div style={{marginTop: 10, display: "grid", gap: 8}}>
-                                        <label style={{display: "grid", gap: 4}}>
-                                            <span>Proposed time</span>
-                                            <input
-                                                type="datetime-local"
-                                                value={proposal[s.id]?.time ?? ""}
-                                                onChange={(e) =>
-                                                    setProposal((p) => ({
-                                                        ...p,
-                                                        [s.id]: {time: e.target.value, place: p[s.id]?.place ?? ""},
-                                                    }))
-                                                }
-                                            />
-                                        </label>
-
-                                        <label style={{display: "grid", gap: 4}}>
-                                            <span>Proposed place</span>
-                                            <input
-                                                type="text"
-                                                value={proposal[s.id]?.place ?? ""}
-                                                onChange={(e) =>
-                                                    setProposal((p) => ({
-                                                        ...p,
-                                                        [s.id]: {time: p[s.id]?.time ?? "", place: e.target.value},
-                                                    }))
-                                                }
-                                            />
-                                        </label>
-                                    </div>
-
-                                    <div style={{marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap"}}>
+                                    <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
                                         <button
                                             type="button"
-                                            disabled={s.status === "closed"}
-                                            onClick={() => onUpdateSession(s.id)}
+                                            disabled={r.status !== "pending"}
+                                            onClick={() => onCancel(r.id)}
                                         >
-                                            Update proposal
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            disabled={!hasProposal || s.status === "closed"}
-                                            onClick={() => onConfirmSession(s.id)}
-                                        >
-                                            Confirm
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            disabled={!hasProposal || s.status === "closed"}
-                                            onClick={() => onDeclineProposal(s.id)}
-                                        >
-                                            Decline proposal
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            disabled={s.status !== "confirmed"}
-                                            onClick={() => onCloseSession(s.id)}
-                                        >
-                                            Close
+                                            Cancel
                                         </button>
                                     </div>
-
-                                    {(s.status === "open" || s.status === "confirmed") && (
-                                        <button type="button" onClick={() => void onWhatsApp(s.id)}>
-                                            WhatsApp
-                                        </button>
-                                    )}
                                 </div>
-                            );
-                        })}
+                            ))}
+                        </div>
+                    )}
+                </section>
 
-                        {closed.length > 0 && (
-                            <>
-                                <h3 style={{margin: "12px 0 0"}}>Closed sessions</h3>
-                                {closed.map((s) => (
+                {/* Received */}
+                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
+                    <h2 style={{marginTop: 0}}>Received requests</h2>
+
+                    {received.length === 0 ? (
+                        <p style={{opacity: 0.8}}>No received requests.</p>
+                    ) : (
+                        <div style={{display: "grid", gap: 10}}>
+                            {received.map((r) => (
+                                <div
+                                    key={r.id}
+                                    style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
+                                >
+                                    <div style={{fontWeight: 800}}>
+                                        {r.requester_name ?? `User #${r.requester_user_id}`}{" "}
+                                        <span style={{opacity: 0.7}}>({r.status})</span>
+                                    </div>
+
+                                    <div style={{opacity: 0.85, marginTop: 4}}>
+                                        Course: {r.course ?? "-"} {r.topic ? `• Topic: ${r.topic}` : ""}
+                                    </div>
+
+                                    <div style={{marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap"}}>
+                                        <button
+                                            type="button"
+                                            disabled={r.status !== "pending"}
+                                            onClick={() => onRespond(r.id, "accept")}
+                                        >
+                                            Accept
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={r.status !== "pending"}
+                                            onClick={() => onRespond(r.id, "decline")}
+                                        >
+                                            Decline
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                {/* Sessions */}
+                <section style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 12}}>
+                    <h2 style={{marginTop: 0}}>Sessions</h2>
+
+                    {sessions.length === 0 ? (
+                        <p style={{opacity: 0.8}}>No sessions yet.</p>
+                    ) : (
+                        <div style={{display: "grid", gap: 10}}>
+                            {openOrConfirmed.map((s) => {
+                                const hasProposal = !!s.proposed_time && !!s.proposed_place;
+
+                                return (
                                     <div
                                         key={s.id}
                                         style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
                                     >
                                         <div style={{fontWeight: 800}}>
                                             {otherNameForSession(s) ?? `Session #${s.id}`}{" "}
-                                            <span style={{opacity: 0.7}}>(closed)</span>
+                                            <span style={{opacity: 0.7}}>({s.status})</span>
                                         </div>
+
+                                        {/* ✅ Badge קטן */}
+                                        {s.status === "confirmed" ? (
+                                            <div style={{marginTop: 6, fontSize: 12, fontWeight: 700}}>
+                                                ✅ Meeting confirmed
+                                            </div>
+                                        ) : s.status === "open" && hasProposal ? (
+                                            <div style={{marginTop: 6, fontSize: 12, fontWeight: 600, opacity: 0.85}}>
+                                                ⏳ Proposal ready — waiting for confirmations
+                                            </div>
+                                        ) : (
+                                            <div style={{marginTop: 6, fontSize: 12, opacity: 0.75}}>
+                                                ✍️ Set a time and place to confirm
+                                            </div>
+                                        )}
+
+                                        {s.proposed_time && (
+                                            <div style={{marginTop: 6, opacity: 0.85}}>
+                                                Time: {formatTime(s.proposed_time)}
+                                            </div>
+                                        )}
+
+                                        {s.proposed_place && (
+                                            <div style={{opacity: 0.85}}>
+                                                Place: {s.proposed_place}
+                                            </div>
+                                        )}
 
                                         <div style={{opacity: 0.85, marginTop: 4}}>
-                                            close_reason: {s.close_reason ?? "-"}
+                                            match_request_id: {s.match_request_id}
                                         </div>
 
-                                        <div style={{marginTop: 8, display: "flex", gap: 8}}>
-                                            <button type="button" onClick={() => openFeedback(s.id)}>
-                                                Add / View feedback
+                                        <div style={{marginTop: 10, display: "grid", gap: 8}}>
+                                            <label style={{display: "grid", gap: 4}}>
+                                                <span>Proposed time</span>
+                                                <input
+                                                    type="datetime-local"
+                                                    value={proposal[s.id]?.time ?? ""}
+                                                    onChange={(e) =>
+                                                        setProposal((p) => ({
+                                                            ...p,
+                                                            [s.id]: {time: e.target.value, place: p[s.id]?.place ?? ""},
+                                                        }))
+                                                    }
+                                                />
+                                            </label>
+
+                                            <label style={{display: "grid", gap: 4}}>
+                                                <span>Proposed place</span>
+                                                <input
+                                                    type="text"
+                                                    value={proposal[s.id]?.place ?? ""}
+                                                    onChange={(e) =>
+                                                        setProposal((p) => ({
+                                                            ...p,
+                                                            [s.id]: {time: p[s.id]?.time ?? "", place: e.target.value},
+                                                        }))
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
+
+                                        <div style={{marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap"}}>
+                                            <button
+                                                type="button"
+                                                disabled={s.status === "closed"}
+                                                onClick={() => onUpdateSession(s.id)}
+                                            >
+                                                Update proposal
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                disabled={!hasProposal || s.status === "closed"}
+                                                onClick={() => onConfirmSession(s.id)}
+                                            >
+                                                Confirm
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                disabled={!hasProposal || s.status === "closed"}
+                                                onClick={() => onDeclineProposal(s.id)}
+                                            >
+                                                Decline proposal
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                disabled={s.status !== "confirmed"}
+                                                onClick={() => onCloseSession(s.id)}
+                                            >
+                                                Close
                                             </button>
                                         </div>
-                                    </div>
-                                ))}
-                            </>
-                        )}
-                    </div>
-                )}
-            </section>
 
-            <Modal
-                open={fbOpen}
-                title={`Session Feedback${fbSessionId ? ` #${fbSessionId}` : ""}`}
-                onClose={() => setFbOpen(false)}
-            >
-                {fbExisting === null ? (
-                    <p>Loading feedback...</p>
-                ) : (
-                    <>
-                        {fbExisting.length > 0 && (
-                            <div style={{display: "grid", gap: 8, marginBottom: 12}}>
-                                <div style={{fontWeight: 800}}>Existing feedback:</div>
-                                {fbExisting.map((f) => (
-                                    <div
-                                        key={f.id}
-                                        style={{border: "1px solid #e5e7eb", borderRadius: 10, padding: 10}}
-                                    >
-                                        <div>
-                                            from {f.from_user_id} → to {f.to_user_id} • rating: {f.rating}
+                                        {(s.status === "open" || s.status === "confirmed") && (
+                                            <button type="button" onClick={() => void onWhatsApp(s.id)}>
+                                                WhatsApp
+                                            </button>
+                                        )}
+                                    </div>
+                                );
+                            })}
+
+                            {closed.length > 0 && (
+                                <>
+                                    <h3 style={{margin: "12px 0 0"}}>Closed sessions</h3>
+                                    {closed.map((s) => (
+                                        <div
+                                            key={s.id}
+                                            style={{border: "1px solid #e5e7eb", borderRadius: 12, padding: 10}}
+                                        >
+                                            <div style={{fontWeight: 800}}>
+                                                {otherNameForSession(s) ?? `Session #${s.id}`}{" "}
+                                                <span style={{opacity: 0.7}}>(closed)</span>
+                                            </div>
+
+                                            <div style={{opacity: 0.85, marginTop: 4}}>
+                                                close_reason: {s.close_reason ?? "-"}
+                                            </div>
+
+                                            <div style={{marginTop: 8, display: "flex", gap: 8}}>
+                                                <button type="button" onClick={() => openFeedback(s.id)}>
+                                                    Add / View feedback
+                                                </button>
+                                            </div>
                                         </div>
-                                        {f.tags && <div style={{opacity: 0.8}}>tags: {f.tags}</div>}
-                                        {f.comment && <div style={{opacity: 0.8}}>comment: {f.comment}</div>}
+                                    ))}
+                                </>
+                            )}
+                        </div>
+                    )}
+                </section>
+
+                <Modal
+                    open={fbOpen}
+                    title={`Session Feedback${fbSessionId ? ` #${fbSessionId}` : ""}`}
+                    onClose={() => setFbOpen(false)}
+                >
+                    {fbExisting === null ? (
+                        <p>Loading feedback...</p>
+                    ) : (
+                        <>
+                            {fbExisting.length > 0 && (
+                                <div style={{display: "grid", gap: 8, marginBottom: 12}}>
+                                    <div style={{fontWeight: 800}}>Existing feedback:</div>
+                                    {fbExisting.map((f) => (
+                                        <div
+                                            key={f.id}
+                                            style={{border: "1px solid #e5e7eb", borderRadius: 10, padding: 10}}
+                                        >
+                                            <div>
+                                                from {f.from_user_id} → to {f.to_user_id} • rating: {f.rating}
+                                            </div>
+                                            {f.tags && <div style={{opacity: 0.8}}>tags: {f.tags}</div>}
+                                            {f.comment && <div style={{opacity: 0.8}}>comment: {f.comment}</div>}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {myFeedback ? (
+                                <div
+                                    style={{
+                                        marginTop: 12,
+                                        padding: 10,
+                                        border: "1px solid #e5e7eb",
+                                        borderRadius: 10,
+                                    }}
+                                >
+                                    <div style={{fontWeight: 700}}>
+                                        You already submitted feedback.
                                     </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {myFeedback ? (
-                            <div
-                                style={{
-                                    marginTop: 12,
-                                    padding: 10,
-                                    border: "1px solid #e5e7eb",
-                                    borderRadius: 10,
-                                }}
-                            >
-                                <div style={{fontWeight: 700}}>
-                                    You already submitted feedback.
+                                    <div>Rating: {myFeedback.rating}</div>
+                                    {myFeedback.tags && <div>Tags: {myFeedback.tags}</div>}
+                                    {myFeedback.comment && <div>Comment: {myFeedback.comment}</div>}
                                 </div>
-                                <div>Rating: {myFeedback.rating}</div>
-                                {myFeedback.tags && <div>Tags: {myFeedback.tags}</div>}
-                                {myFeedback.comment && <div>Comment: {myFeedback.comment}</div>}
-                            </div>
-                        ) : (
-                            <div style={{display: "grid", gap: 10}}>
-                                <label style={{display: "grid", gap: 4}}>
-                                    <span>Rating (1-5)</span>
-                                    <input
-                                        type="number"
-                                        min={1}
-                                        max={5}
-                                        value={rating}
-                                        onChange={(e) => setRating(Number(e.target.value))}
-                                    />
-                                </label>
-
-                                <div style={{display: "grid", gap: 8}}>
-                                    <div style={{fontWeight: 600}}>What affected the match?</div>
-
-                                    <label style={{display: "flex", alignItems: "center", gap: 8}}>
+                            ) : (
+                                <div style={{display: "grid", gap: 10}}>
+                                    <label style={{display: "grid", gap: 4}}>
+                                        <span>Rating (1-5)</span>
                                         <input
-                                            type="checkbox"
-                                            checked={tagSet.traits}
-                                            onChange={(e) =>
-                                                setTagSet((prev) => ({
-                                                    ...prev,
-                                                    traits: e.target.checked,
-                                                }))
-                                            }
+                                            type="number"
+                                            min={1}
+                                            max={5}
+                                            value={rating}
+                                            onChange={(e) => setRating(Number(e.target.value))}
                                         />
-                                        Personality
                                     </label>
 
-                                    <label style={{display: "flex", alignItems: "center", gap: 8}}>
-                                        <input
-                                            type="checkbox"
-                                            checked={tagSet.department}
-                                            onChange={(e) =>
-                                                setTagSet((prev) => ({
-                                                    ...prev,
-                                                    department: e.target.checked,
-                                                }))
-                                            }
+                                    <div style={{display: "grid", gap: 8}}>
+                                        <div style={{fontWeight: 600}}>What affected the match?</div>
+
+                                        <label style={{display: "flex", alignItems: "center", gap: 8}}>
+                                            <input
+                                                type="checkbox"
+                                                checked={tagSet.traits}
+                                                onChange={(e) =>
+                                                    setTagSet((prev) => ({
+                                                        ...prev,
+                                                        traits: e.target.checked,
+                                                    }))
+                                                }
+                                            />
+                                            Personality
+                                        </label>
+
+                                        <label style={{display: "flex", alignItems: "center", gap: 8}}>
+                                            <input
+                                                type="checkbox"
+                                                checked={tagSet.department}
+                                                onChange={(e) =>
+                                                    setTagSet((prev) => ({
+                                                        ...prev,
+                                                        department: e.target.checked,
+                                                    }))
+                                                }
+                                            />
+                                            Department
+                                        </label>
+
+                                        <label style={{display: "flex", alignItems: "center", gap: 8}}>
+                                            <input
+                                                type="checkbox"
+                                                checked={tagSet.year}
+                                                onChange={(e) =>
+                                                    setTagSet((prev) => ({
+                                                        ...prev,
+                                                        year: e.target.checked,
+                                                    }))
+                                                }
+                                            />
+                                            Study Year
+                                        </label>
+
+                                        <label style={{display: "flex", alignItems: "center", gap: 8}}>
+                                            <input
+                                                type="checkbox"
+                                                checked={tagSet.institution}
+                                                onChange={(e) =>
+                                                    setTagSet((prev) => ({
+                                                        ...prev,
+                                                        institution: e.target.checked,
+                                                    }))
+                                                }
+                                            />
+                                            Institution
+                                        </label>
+                                    </div>
+
+                                    <label style={{display: "grid", gap: 4}}>
+                                        <span>Comment (optional)</span>
+                                        <textarea
+                                            rows={3}
+                                            value={comment}
+                                            onChange={(e) => setComment(e.target.value)}
                                         />
-                                        Department
                                     </label>
 
-                                    <label style={{display: "flex", alignItems: "center", gap: 8}}>
-                                        <input
-                                            type="checkbox"
-                                            checked={tagSet.year}
-                                            onChange={(e) =>
-                                                setTagSet((prev) => ({
-                                                    ...prev,
-                                                    year: e.target.checked,
-                                                }))
-                                            }
-                                        />
-                                        Study Year
-                                    </label>
-
-                                    <label style={{display: "flex", alignItems: "center", gap: 8}}>
-                                        <input
-                                            type="checkbox"
-                                            checked={tagSet.institution}
-                                            onChange={(e) =>
-                                                setTagSet((prev) => ({
-                                                    ...prev,
-                                                    institution: e.target.checked,
-                                                }))
-                                            }
-                                        />
-                                        Institution
-                                    </label>
+                                    <button type="button" onClick={() => void submitFeedback()}>
+                                        Submit feedback
+                                    </button>
                                 </div>
-
-                                <label style={{display: "grid", gap: 4}}>
-                                    <span>Comment (optional)</span>
-                                    <textarea
-                                        rows={3}
-                                        value={comment}
-                                        onChange={(e) => setComment(e.target.value)}
-                                    />
-                                </label>
-
-                                <button type="button" onClick={() => void submitFeedback()}>
-                                    Submit feedback
-                                </button>
-                            </div>
-                        )}
-                    </>
-                )}
-            </Modal>
+                            )}
+                        </>
+                    )}
+                </Modal>
+            </div>
         </div>
     );
 }

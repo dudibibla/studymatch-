@@ -13,6 +13,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "id",
             "user_id",
             "institution",
+            "city",
             "degree_type",
             "department",
             "year_of_study",

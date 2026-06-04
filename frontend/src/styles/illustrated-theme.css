@@ -1,0 +1,62 @@
+:root {
+  --paper: #fff8e9;
+  --paper-2: #fff1d6;
+  --paper-3: #fff4e4;
+
+  --ink: #2d2118;
+  --soft-ink: #7b6655;
+
+  --brand: #c46a2d;        /* כתום חמים */
+--brand-dark: #9c4f1f;   /* ללחיצה / shadow */
+--brand-soft: #d88a4b;   /* hover */
+--brand-light: #f0b27a;  /* accents */
+
+  --line: rgba(45, 33, 24, 0.28);
+  --shadow: rgba(92, 64, 35, 0.16);
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(255, 210, 160, 0.4), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(200, 150, 100, 0.25), transparent 40%),
+    var(--paper-3);
+}
+
+.illu-card {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  box-shadow:
+    6px 7px 0 rgba(45, 33, 24, 0.09),
+    0 18px 38px rgba(92, 64, 35, 0.13);
+}
+
+.illu-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(45, 33, 24, 0.16);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.illu-title {
+  font-family: "Patrick Hand", "Nunito", cursive;
+  letter-spacing: 0.2px;
+}
+
+.illu-text {
+  color: var(--soft-ink);
+}
+
+.illu-button {
+  background: var(--brand);
+  color: var(--paper);
+  border: 2px solid rgba(45, 33, 24, 0.25) !important;
+  box-shadow: 4px 5px 0 rgba(45, 33, 24, 0.12);
+}
+
+.illu-button:active {
+  transform: translateY(3px);
+  box-shadow: 1px 2px 0 rgba(45, 33, 24, 0.12);
+}

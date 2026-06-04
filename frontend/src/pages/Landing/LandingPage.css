@@ -1,0 +1,300 @@
+.landing-page {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 100px 32px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+    color: #2b211b;
+
+    background: linear-gradient(rgba(255, 244, 224, 0.35), rgba(255, 244, 224, 0.55)),
+    url("/assets/matches/backgrounds/home-background.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.landing-card {
+    width: min(760px, 100%);
+    padding: 44px 52px;
+    border-radius: 34px;
+    background: rgba(255, 250, 240, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(94, 63, 38, 0.16);
+    box-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
+}
+
+/* chat-hero card is now styled in ChatShowcase.css */
+
+.wall-text {
+    position: absolute;
+
+    /* 📍 מיקום */
+    left: 60px;
+    top: 40%;
+
+    /* 🎯 גודל */
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1.2;
+
+    /* 🎨 צבע בורדו */
+    color: #8a4f1f;
+
+    /* ✍️ תחושת צבע/ציור */
+    letter-spacing: 1.5px;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 6px 16px rgba(0, 0, 0, 0.15);
+
+    mix-blend-mode: multiply;
+
+    /* שלא יפריע לצ׳אט */
+    pointer-events: none;
+
+    max-width: 320px;
+}
+
+.landing-actions {
+    position: absolute;
+    right: 58px;
+    top: 48%;
+    transform: translateY(-50%);
+    z-index: 20;
+}
+
+.match-arrow-link {
+    width: clamp(62px, 7vw, 100px);
+    height: clamp(62px, 7vw, 100px);
+    border-radius: 999px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: clamp(54px, 6vw, 90px);
+    font-weight: 900;
+    line-height: 1;
+
+    color: var(--brand);
+    text-decoration: none;
+
+    /* רקע רך יותר */
+    background: rgba(255, 244, 224, 0.35);
+
+    /* גבול תואם לצבע החדש */
+    border: 3px solid rgba(196, 106, 45, 0.45);
+
+    /* הצללה חמה במקום בורדו */
+    box-shadow: 0 4px 0 rgba(156, 79, 31, 0.28),
+    0 14px 24px rgba(92, 64, 35, 0.18);
+
+    transform: rotate(-4deg);
+    transition: all 0.15s ease;
+}
+
+
+.match-arrow-link:hover {
+    background: rgba(255, 244, 224, 0.55);
+    transform: rotate(2deg) scale(1.06);
+}
+
+@media (max-width: 1100px) {
+    .landing-page {
+        padding: 72px 16px 20px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .wall-text {
+        position: static;
+        max-width: 700px;
+        text-align: center;
+        margin-bottom: 14px;
+        font-size: clamp(24px, 7vw, 34px);
+        line-height: 1.1;
+        transform: translateY(-27Px);
+    }
+
+    .landing-actions {
+        position: static;
+        transform: none;
+        margin-top: 15px;
+    }
+
+    .match-arrow-link {
+        width: 64px;
+        height: 64px;
+        font-size: 54px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+
+    .landing-page {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+
+        padding: 32px 18px 14px;
+    }
+
+    .wall-text {
+        position: absolute;
+
+        left: 34px;
+        top: 42%;
+
+        transform: none;
+
+        max-width: 135px;
+
+        text-align: left;
+
+        font-size: clamp(17px, 2.2vw, 26px);
+        line-height: 1.02;
+    }
+
+    .chat-hero {
+        width: min(46vw, 500px);
+        height: clamp(210px, 44vh, 290px);
+
+        margin-top: 68px;
+    }
+
+    .landing-actions {
+        position: absolute;
+
+        right: 22px;
+        top: 50%;
+
+        transform: translateY(-50%);
+    }
+
+    .match-arrow-link {
+        width: 52px;
+        height: 52px;
+
+        font-size: 42px;
+    }
+}
+
+@media (max-width: 760px) and (min-height: 760px) and (orientation: portrait) {
+    .landing-page {
+        padding: 76px 12px 18px;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+    }
+
+    .wall-text {
+        position: static;
+        transform: none;
+        margin-bottom: 8px;
+        max-width: 92vw;
+        text-align: center;
+        font-size: clamp(24px, 5.8vw, 34px);
+        line-height: 1.08;
+    }
+
+    .landing-actions {
+        position: absolute;
+        right: 9vw;
+        bottom: 9vh;
+        transform: none;
+        margin: 0;
+    }
+}
+
+@media (min-width: 850px) and (max-width: 950px) and (min-height: 1200px) and (orientation: portrait) {
+    .landing-page {
+        padding: 90px 24px 24px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .wall-text {
+        position: absolute;
+
+        top: 150px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        max-width: 620px;
+
+        text-align: center;
+
+        font-size: 34px;
+        line-height: 1.1;
+    }
+
+    .landing-page > .chat-hero {
+        width: min(68vw, 620px);
+        height: min(58vh, 700px);
+        margin-top: 10px;
+    }
+
+   .landing-actions {
+    position: static;
+    width: 100%;
+    margin-top: 20px;
+
+    display: flex;
+    justify-content: center;
+
+    transform: none;
+}
+
+    .match-arrow-link {
+        width: 72px;
+        height: 72px;
+        font-size: 60px;
+    }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .landing-page {
+        padding: 72px 10px 14px;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+    }
+
+    .wall-text {
+        position: static;
+        transform: none;
+        width: min(88vw, 300px);
+        max-width: min(88vw, 300px);
+        margin-bottom: 8px;
+        text-align: center;
+        font-size: clamp(22px, 6vw, 28px);
+        line-height: 1.08;
+    }
+
+    .landing-actions {
+    position: static;
+    width: 100%;
+    margin-top: 20px;
+
+    display: flex;
+    justify-content: center;
+
+    transform: none;
+}
+
+    .match-arrow-link {
+        width: 54px;
+        height: 54px;
+        font-size: 44px;
+    }
+}

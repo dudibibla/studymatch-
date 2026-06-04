@@ -1,0 +1,170 @@
+/* TopBar.css — compact responsive topbar */
+
+:root {
+  --topbar-height: 62px;
+}
+
+.topbar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 1000;
+
+  width: min(940px, calc(100vw - 32px));
+  min-height: clamp(46px, 4.4vw, 62px);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(6px, 1vw, 12px);
+
+  padding: 0 clamp(10px, 1.4vw, 18px);
+  border-radius: 999px;
+
+  transform: translateX(-50%);
+
+  background: rgba(255, 250, 240, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border: 1.5px solid rgba(94, 63, 38, 0.18);
+  box-shadow: 0 14px 38px rgba(92, 64, 35, 0.16);
+
+  font-family: "Nunito", sans-serif;
+  box-sizing: border-box;
+
+  overflow: hidden;
+}
+
+.topbar__brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 190px;
+
+  white-space: nowrap;
+
+  font-size: clamp(15px, 1.55vw, 22px);
+  font-weight: 900;
+  color: #2b211b;
+}
+
+.topbar__nav {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(5px, 0.9vw, 9px);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.topbar__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar__link {
+  flex: 0 0 auto;
+
+  padding: clamp(5px, 0.7vw, 7px) clamp(8px, 0.95vw, 12px);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.35);
+  color: #2b211b;
+
+  font-weight: 800;
+  font-size: clamp(10.5px, 0.95vw, 13px);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+
+  border: 1px solid rgba(94, 63, 38, 0.08);
+  box-shadow: none;
+}
+
+.topbar__link:hover {
+  background: rgba(255, 235, 205, 0.8);
+}
+
+.topbar__button {
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-height: 50px;
+  }
+
+  .topbar {
+    top: 8px;
+    width: calc(100vw - 16px);
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .topbar__brand {
+    max-width: 118px;
+    font-size: 15px;
+    margin-right: 10px;
+  }
+
+  .topbar__nav {
+    justify-content: flex-end;
+  }
+
+  .topbar__link {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 430px) {
+  :root {
+    --topbar-height: 44px;
+  }
+
+  .topbar {
+    top: 6px;
+    width: calc(100vw - 10px);
+    padding: 0 5px;
+  }
+
+  .topbar__brand {
+    max-width: 82px;
+    font-size: 13px;
+  }
+
+  .topbar__link {
+    padding: 5px 7px;
+    font-size: 10.5px;
+  }
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+  :root {
+    --topbar-height: 42px;
+  }
+
+  .topbar {
+    top: 6px;
+    min-height: 42px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .topbar__brand {
+    font-size: 13px;
+    max-width: 110px;
+  }
+
+  .topbar__link {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}

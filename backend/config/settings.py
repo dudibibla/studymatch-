@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'profiles',
     'matching',
     'feedback',
+    'chat',
 ]
 
 MIDDLEWARE = [

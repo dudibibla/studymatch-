@@ -1,5 +1,6 @@
 // src/pages/Questionnaire/QuestionnairePage.tsx
 import { useMemo, useState } from "react";
+import "./QuestionnairePage.css";
 import { useNavigate } from "react-router-dom";
 import { getUserId } from "../../utils/storage";
 import { submitAnswers } from "../../api/answers.api";
@@ -52,7 +53,11 @@ export function QuestionnairePage() {
   const nav = useNavigate();
   const userIdMaybe = getUserId();
 
-  const allCodes = useMemo(() => STEPS.flatMap((s) => s.questions.map((q) => q.code)), []);
+  const allCodes = useMemo(
+    () => STEPS.flatMap((s) => s.questions.map((q) => q.code)),
+    []
+  );
+
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
@@ -60,16 +65,20 @@ export function QuestionnairePage() {
 
   if (!userIdMaybe) {
     return (
-      <div>
-        <h1>Questionnaire</h1>
-        <p>You must login first.</p>
+      <div className="questionnaire-page">
+        <div>
+          <h1>Questionnaire</h1>
+          <p>You must login first.</p>
+        </div>
       </div>
     );
   }
 
   const current = STEPS[step];
 
-  const stepComplete = current.questions.every((q) => answers[q.code] != null);
+  const stepComplete = current.questions.every(
+    (q) => answers[q.code] != null
+  );
   const allComplete = allCodes.every((c) => answers[c] != null);
 
   function setAnswer(code: string, value: number) {
@@ -78,17 +87,18 @@ export function QuestionnairePage() {
 
   async function onFinish() {
     setErr(null);
+
     if (!allComplete) {
       setErr("Please answer all questions.");
       return;
     }
+
     try {
       setLoading(true);
 
-      // NO userId - /profiles/me/answers
       await submitAnswers({ answers });
 
-      nav("/"); // Landing יזהה שיש traits ויעבור ל-#3
+      nav("/");
     } catch (e: any) {
       setErr(e?.message ?? "Failed to submit answers");
     } finally {
@@ -97,51 +107,92 @@ export function QuestionnairePage() {
   }
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <h1>Questionnaire</h1>
-      <p>
-        Step {step + 1} / {STEPS.length} — <b>{current.title}</b>
-      </p>
+    <div className="questionnaire-page">
+      <div style={{ maxWidth: 720 }}>
+        <h1>Questionnaire</h1>
 
-      <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
-        {current.questions.map((q) => (
-          <div key={q.code} style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: 12 }}>
-            <div style={{ fontWeight: 700, marginBottom: 8 }}>{q.text}</div>
+        <p>
+          Step {step + 1} / {STEPS.length} — <b>{current.title}</b>
+        </p>
 
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {OPTIONS.map((opt) => (
-                <label key={opt.value} style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <input
-                    type="radio"
-                    name={q.code}
-                    value={opt.value}
-                    checked={answers[q.code] === opt.value}
-                    onChange={() => setAnswer(q.code, opt.value)}
-                  />
-                  {opt.label}
-                </label>
-              ))}
+        <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
+          {current.questions.map((q) => (
+            <div
+              key={q.code}
+              style={{
+                border: "1px solid #e5e7eb",
+                borderRadius: 10,
+                padding: 12,
+              }}
+            >
+              <div style={{ fontWeight: 700, marginBottom: 8 }}>
+                {q.text}
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
+              >
+                {OPTIONS.map((opt) => (
+                  <label
+                    key={opt.value}
+                    style={{
+                      display: "flex",
+                      gap: 6,
+                      alignItems: "center",
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name={q.code}
+                      value={opt.value}
+                      checked={answers[q.code] === opt.value}
+                      onChange={() => setAnswer(q.code, opt.value)}
+                    />
+                    {opt.label}
+                  </label>
+                ))}
+              </div>
             </div>
+          ))}
+        </div>
+
+        {err && (
+          <div style={{ color: "crimson", marginTop: 10 }}>
+            {err}
           </div>
-        ))}
-      </div>
-
-      {err && <div style={{ color: "crimson", marginTop: 10 }}>{err}</div>}
-
-      <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-        <button type="button" disabled={step === 0 || loading} onClick={() => setStep((s) => s - 1)}>
-          Back
-        </button>
-
-        {step < STEPS.length - 1 ? (
-          <button type="button" disabled={!stepComplete || loading} onClick={() => setStep((s) => s + 1)}>
-            Next
-          </button>
-        ) : (
-          <button type="button" disabled={!allComplete || loading} onClick={onFinish}>
-            {loading ? "Submitting..." : "Finish"}
-          </button>
         )}
+
+        <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+          <button
+            type="button"
+            disabled={step === 0 || loading}
+            onClick={() => setStep((s) => s - 1)}
+          >
+            Back
+          </button>
+
+          {step < STEPS.length - 1 ? (
+            <button
+              type="button"
+              disabled={!stepComplete || loading}
+              onClick={() => setStep((s) => s + 1)}
+            >
+              Next
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!allComplete || loading}
+              onClick={onFinish}
+            >
+              {loading ? "Submitting..." : "Finish"}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,93 @@
+.status-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: clamp(76px, 13vh, 100px) clamp(12px, 3.2vw, 32px) clamp(12px, 3vh, 24px);
+
+  font-family: "Nunito", "Trebuchet MS", Arial, sans-serif;
+  color: #2b211b;
+
+  background:
+    linear-gradient(rgba(255, 244, 224, 0.35), rgba(255, 244, 224, 0.55)),
+    url("/assets/matches/backgrounds/requests-background.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.status-page > div {
+  width: min(1180px, 100%);
+  max-height: calc(100dvh - clamp(92px, 16vh, 124px));
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  margin: 0 auto;
+  padding: clamp(18px, 3.5vw, 36px) clamp(14px, 4vw, 44px);
+  border-radius: clamp(24px, 4vw, 34px);
+  background: rgba(255, 250, 240, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(94, 63, 38, 0.16);
+  box-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.status-page > div::-webkit-scrollbar { display: none; }
+
+.status-page h1 { margin-top: 0; font-size: clamp(26px, 4vw, 40px); }
+
+.status-page section {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1.5px solid rgba(94, 63, 38, 0.14) !important;
+  border-radius: clamp(20px, 3vw, 24px) !important;
+  padding: clamp(14px, 2.5vw, 20px) !important;
+  box-shadow: 0 14px 34px rgba(92, 64, 35, 0.10);
+  overflow-x: auto;
+}
+
+.status-page section > div,
+.status-page section > div > div {
+  min-width: 0;
+}
+
+.status-page section > div > div {
+  background: rgba(255, 250, 240, 0.58);
+  border: 1.5px solid rgba(94, 63, 38, 0.14) !important;
+  border-radius: 20px !important;
+  padding: clamp(12px, 2vw, 16px) !important;
+  overflow-wrap: anywhere;
+}
+
+.status-page input,
+.status-page textarea,
+.status-page select {
+  max-width: 100%;
+}
+
+.status-page button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .status-page { padding: 72px 10px 12px; }
+  .status-page > div {
+    max-height: calc(100dvh - 84px);
+    padding: 20px 12px;
+    border-radius: 24px;
+  }
+  .status-page section { padding: 12px !important; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .status-page { padding: 58px 14px 10px; }
+  .status-page > div {
+    max-height: calc(100dvh - 68px);
+    padding: 16px 18px;
+    border-radius: 22px;
+  }
+}
