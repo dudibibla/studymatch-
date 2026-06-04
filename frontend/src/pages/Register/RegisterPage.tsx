@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { upsertProfile } from "../../api/profiles.api";
 import { authLogin, authRegister } from "../../api/auth.api";
 import { setRefreshToken, setToken, setUserId } from "../../utils/storage";
+import { nameError, emailError, latinFieldError, phoneError } from "../../utils/validators";
 
 export function RegisterPage() {
   const nav = useNavigate();
@@ -26,16 +27,30 @@ export function RegisterPage() {
   const [department, setDepartment] = useState("");
   const [yearOfStudy, setYearOfStudy] = useState("");
 
+  // computed errors
+  const nameErr = nameError(fullName);
+  const emailErr = emailError(email);
+  const institutionErr = latinFieldError("Institution", institution);
+  const departmentErr = latinFieldError("Department", department);
+  const cityErr = latinFieldError("City", city);
+  const phoneErr = phoneError(phoneNumber);
+
   const step1Valid =
+    !nameErr &&
     fullName.trim().length >= 2 &&
-    email.trim().includes("@") &&
+    !emailErr &&
+    email.trim().length > 0 &&
     password.length >= 6 &&
     password === confirmPassword;
 
   const step2Valid =
+    !institutionErr &&
     institution.trim().length >= 2 &&
+    !departmentErr &&
     department.trim().length >= 2 &&
-    yearOfStudy.trim().length >= 1;
+    yearOfStudy !== "" &&
+    !cityErr &&
+    !phoneErr;
 
   function onNext(e: React.FormEvent) {
     e.preventDefault();
@@ -69,9 +84,9 @@ export function RegisterPage() {
       await upsertProfile({
         institution: institution.trim(),
         city: city.trim(),
-        degree_type: degreeType.trim(),
+        degree_type: degreeType,
         department: department.trim(),
-        year_of_study: yearOfStudy.trim(),
+        year_of_study: yearOfStudy,
         phone_number: phoneNumber.trim() || null,
       });
 
@@ -106,8 +121,10 @@ export function RegisterPage() {
                   placeholder="Your full name"
                   autoComplete="name"
                   autoFocus
+                  maxLength={60}
                 />
               </label>
+              {nameErr && <div className="register-hint">{nameErr}</div>}
 
               <label>
                 Email
@@ -119,6 +136,7 @@ export function RegisterPage() {
                   autoComplete="email"
                 />
               </label>
+              {emailErr && <div className="register-hint">{emailErr}</div>}
 
               <label>
                 Password <span style={{ fontWeight: 400, fontSize: 12 }}>(min 6 characters)</span>
@@ -167,21 +185,38 @@ export function RegisterPage() {
                 Institution
                 <input value={institution} onChange={(e) => setInstitution(e.target.value)} />
               </label>
+              {institutionErr && <div className="register-hint">{institutionErr}</div>}
 
               <label>
                 Department
                 <input value={department} onChange={(e) => setDepartment(e.target.value)} />
               </label>
+              {departmentErr && <div className="register-hint">{departmentErr}</div>}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <label>
                   Year of study
-                  <input value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)} />
+                  <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)}>
+                    <option value="">Select</option>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => (
+                      <option key={y} value={String(y)}>{y}</option>
+                    ))}
+                  </select>
                 </label>
 
                 <label>
                   Degree
-                  <input value={degreeType} onChange={(e) => setDegreeType(e.target.value)} />
+                  <select value={degreeType} onChange={(e) => setDegreeType(e.target.value)}>
+                    <option value="">Select</option>
+                    <option value="B.Sc.">B.Sc.</option>
+                    <option value="B.A.">B.A.</option>
+                    <option value="M.Sc.">M.Sc.</option>
+                    <option value="M.A.">M.A.</option>
+                    <option value="Ph.D.">Ph.D.</option>
+                    <option value="LLB">LLB</option>
+                    <option value="M.D.">M.D.</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </label>
               </div>
 
@@ -193,16 +228,20 @@ export function RegisterPage() {
                   placeholder="Jerusalem"
                 />
               </label>
+              {cityErr && <div className="register-hint">{cityErr}</div>}
 
               <label>
-                Phone number <span style={{ fontWeight: 400, fontSize: 12 }}>(optional — used for WhatsApp coordination)</span>
+                Phone number{" "}
+                <span style={{ fontWeight: 400, fontSize: 12 }}>(optional — used for WhatsApp coordination)</span>
                 <input
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="0541234567"
                   autoComplete="tel"
+                  maxLength={10}
                 />
               </label>
+              {phoneErr && <div className="register-hint">{phoneErr}</div>}
 
               {err && <div className="register-error">{String(err)}</div>}
 
