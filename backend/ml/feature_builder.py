@@ -27,7 +27,7 @@ def _compute_basic_current_score(profile_a, profile_b) -> float:
     total_diff = diff_cognitive + diff_communication + diff_social + diff_motivation
     traits_sim = max(0.0, 1.0 - (total_diff / 16.0))
 
-    return (traits_sim + same_institution + same_city + same_department + same_year) / 5.0
+    return traits_sim * 0.7 + (same_institution + same_city + same_department + same_year) / 4 * 0.3
 
 
 def build_pair_features(user_a, user_b) -> Dict[str, float]:

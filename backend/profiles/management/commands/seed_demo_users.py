@@ -41,6 +41,16 @@ CITIES = [
 YEARS   = ["1", "2", "3", "4"]
 DEGREES = ["תואר ראשון", "תואר שני"]
 
+# Each archetype defines (center, spread) per style dimension.
+# Users in the same archetype will have similar styles → high match scores.
+ARCHETYPES = [
+    {"name": "analytical",    "cognitive": (4.2, 0.4), "communication": (2.5, 0.4), "social": (2.3, 0.4), "motivation": (4.0, 0.4)},
+    {"name": "collaborative", "cognitive": (2.8, 0.4), "communication": (4.3, 0.4), "social": (4.4, 0.4), "motivation": (3.5, 0.4)},
+    {"name": "structured",    "cognitive": (3.8, 0.4), "communication": (3.5, 0.4), "social": (2.8, 0.4), "motivation": (4.5, 0.4)},
+    {"name": "creative",      "cognitive": (3.2, 0.4), "communication": (4.0, 0.4), "social": (3.8, 0.4), "motivation": (2.8, 0.4)},
+    {"name": "independent",   "cognitive": (4.5, 0.4), "communication": (2.2, 0.4), "social": (1.9, 0.4), "motivation": (3.8, 0.4)},
+]
+
 COURSES = [
     "אלגוריתמים", "בסיסי נתונים", "מבנה נתונים",
     "תכנות מונחה עצמים", "סטטיסטיקה", "אלגברה לינארית",
@@ -102,18 +112,23 @@ class Command(BaseCommand):
                 user.save()
                 created_count += 1
 
+            archetype = ARCHETYPES[sum(ord(c) for c in name) % len(ARCHETYPES)]
+
+            def _style(center, spread):
+                return round(min(4.9, max(1.1, rng.gauss(center, spread))), 2)
+
             StudentProfile.objects.get_or_create(
                 user=user,
                 defaults={
-                    "institution":       rng.choice(INSTITUTIONS),
-                    "department":        rng.choice(DEPARTMENTS),
-                    "year_of_study":     rng.choice(YEARS),
-                    "city":              rng.choice(CITIES),
-                    "degree_type":       rng.choice(DEGREES),
-                    "cognitive_style":   round(rng.uniform(1.5, 4.8), 2),
-                    "communication_style": round(rng.uniform(1.5, 4.8), 2),
-                    "social_style":      round(rng.uniform(1.5, 4.8), 2),
-                    "motivation_style":  round(rng.uniform(1.5, 4.8), 2),
+                    "institution":         rng.choice(INSTITUTIONS),
+                    "department":          rng.choice(DEPARTMENTS),
+                    "year_of_study":       rng.choice(YEARS),
+                    "city":                rng.choice(CITIES),
+                    "degree_type":         rng.choice(DEGREES),
+                    "cognitive_style":     _style(*archetype["cognitive"]),
+                    "communication_style": _style(*archetype["communication"]),
+                    "social_style":        _style(*archetype["social"]),
+                    "motivation_style":    _style(*archetype["motivation"]),
                 },
             )
             user_map[name] = user
