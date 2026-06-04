@@ -34,77 +34,98 @@
 /* --- Hero Card (guest) --- */
 .landing-card--hero {
     text-align: center;
-    padding: clamp(36px, 5vw, 60px) clamp(28px, 4.5vw, 56px);
+    padding: clamp(48px, 6vw, 72px) clamp(32px, 5vw, 72px);
 }
 
-.hero-badge {
-    display: inline-block;
-    background: rgba(196, 106, 45, 0.12);
-    color: #9c4f1f;
-    border: 1px solid rgba(196, 106, 45, 0.3);
-    border-radius: 999px;
-    padding: 4px 14px;
+/* Eyebrow label */
+.hero-eyebrow {
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    margin-bottom: 18px;
+    color: #b06030;
+    margin: 0 0 20px;
+    opacity: 0;
+    animation: fade-up 0.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Title */
 .hero-title {
-    font-size: clamp(26px, 4vw, 44px);
-    font-weight: 700;
+    font-size: clamp(32px, 4.5vw, 54px);
+    font-weight: 800;
     color: #2b211b;
-    margin: 0 0 14px;
-    line-height: 1.15;
+    margin: 0 0 36px;
+    line-height: 1.12;
+    opacity: 0;
+    animation: fade-up 0.55s 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.hero-subtitle {
-    font-size: clamp(14px, 1.4vw, 17px);
-    color: #5a4030;
-    line-height: 1.65;
-    max-width: 480px;
-    margin: 0 auto 22px;
+/* Gradient shimmer on accent line */
+.hero-title--accent {
+    display: inline-block;
+    background: linear-gradient(
+        90deg,
+        #c46a2d 0%,
+        #e8973a 40%,
+        #c46a2d 60%,
+        #9c4f1f 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation:
+        fade-up 0.55s 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        shimmer 3.5s 0.8s linear infinite;
 }
 
-.hero-proof {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px 20px;
-    margin-bottom: 28px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #9c4f1f;
-}
-
-.hero-proof span::before {
-    content: "✓ ";
-}
-
+/* CTA */
 .hero-cta {
     display: inline-block;
+    position: relative;
     background: #c46a2d;
     color: #fff8e9;
     font-weight: 700;
     font-size: 15px;
-    padding: 13px 32px;
+    padding: 14px 40px;
     border-radius: 999px;
     text-decoration: none;
     box-shadow: 0 6px 0 #9c4f1f, 0 12px 28px rgba(92, 64, 35, 0.22);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-    letter-spacing: 0.02em;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    letter-spacing: 0.04em;
+    overflow: hidden;
+    opacity: 0;
+    animation: fade-up 0.55s 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Shine sweep on CTA */
+.hero-cta::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.28) 50%,
+        transparent 100%
+    );
+    animation: cta-shine 3s 1.4s ease-in-out infinite;
 }
 
 .hero-cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 0 #9c4f1f, 0 16px 32px rgba(92, 64, 35, 0.26);
+    box-shadow: 0 9px 0 #9c4f1f, 0 18px 36px rgba(92, 64, 35, 0.28);
 }
 
 .hero-login-hint {
-    margin-top: 16px;
+    margin-top: 18px;
     font-size: 13px;
     color: #7b6655;
+    opacity: 0;
+    animation: fade-up 0.5s 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .hero-link {
@@ -114,6 +135,24 @@
 }
 
 .hero-link:hover { text-decoration: underline; }
+
+/* --- Keyframes --- */
+
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+    0%   { background-position: 200% center; }
+    100% { background-position: -200% center; }
+}
+
+@keyframes cta-shine {
+    0%   { left: -75%; }
+    30%  { left: 125%; }
+    100% { left: 125%; }
+}
 
 /* --- Logged with traits --- */
 
@@ -197,5 +236,9 @@
 
     .wall-text-animated {
         font-size: clamp(28px, 7.5vw, 38px);
+    }
+
+    .hero-title {
+        font-size: clamp(28px, 7vw, 38px);
     }
 }
