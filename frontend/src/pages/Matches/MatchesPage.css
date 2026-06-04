@@ -78,6 +78,36 @@
     box-shadow: none;
 }
 
+.matches-search-wrap {
+    margin-bottom: clamp(12px, 2vw, 20px);
+}
+
+.matches-search {
+    width: 100%;
+    max-width: 420px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(94, 63, 38, 0.18);
+    background: rgba(255, 255, 255, 0.5);
+    font-family: "Heebo", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2b211b;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.matches-search::placeholder {
+    color: #b09880;
+    font-weight: 400;
+}
+
+.matches-search:focus {
+    border-color: rgba(196, 106, 45, 0.5);
+    background: rgba(255, 255, 255, 0.72);
+}
+
 .matches-grid {
     width: 100%;
     max-width: 1060px;

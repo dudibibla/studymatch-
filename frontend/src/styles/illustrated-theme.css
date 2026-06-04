@@ -13,6 +13,13 @@
 
   --line: rgba(45, 33, 24, 0.28);
   --shadow: rgba(92, 64, 35, 0.16);
+
+  /* Glass panel — shared across all page shells */
+  --panel-bg: rgba(255, 250, 240, 0.68);
+  --panel-blur: blur(10px);
+  --panel-border: 1.5px solid rgba(94, 63, 38, 0.16);
+  --panel-shadow: 0 25px 70px rgba(92, 64, 35, 0.16);
+  --panel-radius: clamp(24px, 4vw, 34px);
 }
 
 body {

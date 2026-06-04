@@ -1,0 +1,201 @@
+/* ── Floating trigger ───────────────────────────────────────── */
+.a11y-widget {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9999;
+  font-family: "Heebo", system-ui, Arial, sans-serif;
+  direction: rtl;
+}
+
+.a11y-trigger {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #1a52a3;          /* blue – universally recognised for accessibility */
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(26, 82, 163, 0.45);
+  border: 3px solid #fff;
+  transition: transform 0.18s, box-shadow 0.18s;
+  cursor: pointer;
+}
+
+.a11y-trigger:hover {
+  background: #124088;
+  transform: scale(1.08);
+  box-shadow: 0 6px 22px rgba(26, 82, 163, 0.5);
+}
+
+.a11y-trigger:focus-visible {
+  outline: 3px solid #f0b27a;
+  outline-offset: 3px;
+}
+
+/* ── Panel ───────────────────────────────────────────────────── */
+.a11y-panel {
+  position: absolute;
+  bottom: 64px;
+  left: 0;
+  width: 240px;
+  background: #fff;
+  border-radius: 18px;
+  border: 1.5px solid rgba(26, 82, 163, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  padding: 12px;
+  animation: a11y-slide-in 0.2s ease-out both;
+}
+
+@keyframes a11y-slide-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.a11y-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a52a3;
+}
+
+.a11y-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #555;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a11y-close:hover {
+  background: #f0f0f0;
+  color: #111;
+}
+
+/* ── Sections ────────────────────────────────────────────────── */
+.a11y-section {
+  margin-bottom: 8px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+
+.a11y-section-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* font row */
+.a11y-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.a11y-action {
+  flex: 1;
+  padding: 6px 0;
+  background: #f4f7ff;
+  color: #1a52a3;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.a11y-action:hover:not(:disabled) {
+  background: #dce8ff;
+}
+
+.a11y-value {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* toggle buttons */
+.a11y-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  background: #f8f9fb;
+  color: #2d2118;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  box-shadow: none;
+  border: 1.5px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.a11y-toggle:hover {
+  background: #eef3ff;
+}
+
+.a11y-toggle.active {
+  background: #dce8ff;
+  border-color: #1a52a3;
+  color: #1a52a3;
+  font-weight: 700;
+}
+
+.a11y-toggle-icon {
+  width: 22px;
+  text-align: center;
+  font-style: normal;
+  font-size: 15px;
+}
+
+/* reset */
+.a11y-reset {
+  width: 100%;
+  padding: 8px;
+  background: #fff4e4;
+  color: #9c4f1f;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+  border: 1.5px solid rgba(196, 106, 45, 0.3);
+  margin-top: 4px;
+}
+
+.a11y-reset:hover {
+  background: #ffe9cc;
+}
+
+/* statement */
+.a11y-statement {
+  font-size: 10px;
+  color: #aaa;
+  text-align: center;
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+.a11y-statement a {
+  color: #1a52a3;
+  text-decoration: underline;
+}

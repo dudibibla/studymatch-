@@ -1,0 +1,33 @@
+export const DEGREE_OPTIONS = [
+  "B.Sc.",
+  "B.A.",
+  "M.Sc.",
+  "M.A.",
+  "Ph.D.",
+  "LLB",
+  "M.D.",
+  "Other",
+] as const;
+
+export const INSTITUTION_OPTIONS = [
+  "Hebrew University of Jerusalem",
+  "Tel Aviv University",
+  "Technion - Israel Institute of Technology",
+  "Ben-Gurion University of the Negev",
+  "Bar-Ilan University",
+  "University of Haifa",
+  "Weizmann Institute of Science",
+  "Ariel University",
+  "Open University of Israel",
+  "Reichman University",
+  "Afeka Academic College of Engineering",
+  "Holon Institute of Technology",
+  "Jerusalem College of Technology",
+  "Shenkar College",
+  "College of Management",
+  "Ruppin Academic Center",
+  "Sapir College",
+  "Kinneret College",
+  "Tel-Hai College",
+  "Other",
+] as const;

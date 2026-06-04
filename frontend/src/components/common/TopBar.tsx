@@ -41,7 +41,7 @@ export function TopBar() {
             <NavLink to="/questionnaire" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>My Type</NavLink>
             <NavLink to="/chat" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Chat</NavLink>
             <NavLink to="/me" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Profile</NavLink>
-            <button type="button" className="topbar__link topbar__button" onClick={onLogout}>
+            <button type="button" className="topbar__link topbar__button topbar__logout" onClick={onLogout}>
               Logout
             </button>
           </>
