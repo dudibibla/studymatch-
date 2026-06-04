@@ -16,3 +16,7 @@ export function getSuggestionsMe(q: SuggestionQuery = {}) {
   const qs = params.toString();
   return api<any>(`/profiles/me/suggestions${qs ? `?${qs}` : ""}`, { method: "GET" });
 }
+
+export function dismissSuggestion(userId: number) {
+  return api<void>(`/profiles/me/suggestions/${userId}/dismiss`, { method: "POST" });
+}
