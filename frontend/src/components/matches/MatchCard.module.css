@@ -6,10 +6,13 @@
   position: relative;
 
   width: 100%;
-  max-width: calc(270px * var(--card-scale));
+  max-width: min(287px, 100%);
+  height: 378px;
   min-width: 0;
 
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   border-radius: calc(30px * var(--card-scale));
 
@@ -43,7 +46,8 @@
 .imageArea {
   position: relative;
 
-  height: calc(165px * var(--card-scale));
+  flex: 0 0 145px;
+  height: 145px;
   width: 100%;
 
   overflow: hidden;
@@ -128,7 +132,8 @@
   width: calc(145px * var(--card-scale));
   height: calc(175px * var(--card-scale));
 
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(0.88);
+  transform-origin: bottom center;
 
   z-index: 3;
 }
@@ -224,10 +229,15 @@
 }
 
 .content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding:
-    calc(18px * var(--card-scale))
+    calc(14px * var(--card-scale))
     calc(22px * var(--card-scale))
-    calc(22px * var(--card-scale));
+    calc(16px * var(--card-scale));
 }
 
 .name {
@@ -237,6 +247,11 @@
 
   font-size: calc(25px * var(--card-scale));
   font-weight: 700;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .verify {
@@ -256,26 +271,38 @@
   color: white;
 
   font-size: calc(12px * var(--card-scale));
+  flex: 0 0 auto;
 
   vertical-align: middle;
 }
 
 .meta {
-  margin: calc(8px * var(--card-scale)) 0 0;
+  margin: calc(6px * var(--card-scale)) 0 0;
 
   color: #725f50;
 
   font-size: calc(15px * var(--card-scale));
   font-weight: 700;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .details {
-  margin: calc(6px * var(--card-scale)) 0 0;
+  margin: calc(5px * var(--card-scale)) 0 0;
 
   color: #2f3b4d;
 
   font-size: calc(15px * var(--card-scale));
   font-weight: 700;
+  line-height: 1.25;
+  max-height: calc(38px * var(--card-scale));
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .tags {
@@ -306,11 +333,12 @@
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 
   gap: calc(8px * var(--card-scale));
 
-  margin-top: calc(16px * var(--card-scale));
+  margin-top: auto;
+  padding-top: calc(12px * var(--card-scale));
 }
 
 .rejectBtn,

@@ -29,6 +29,26 @@ import {
     type SessionFeedback,
 } from "../../api/sessionFeedback.api";
 
+function mergeById<T extends {id: number}>(current: T[], incoming: T[]) {
+    const incomingById = new Map(incoming.map((item) => [item.id, item]));
+    const currentIds = new Set(current.map((item) => item.id));
+
+    const merged = current
+        .filter((item) => incomingById.has(item.id))
+        .map((item) => {
+            const next = incomingById.get(item.id)!;
+            return JSON.stringify(item) === JSON.stringify(next) ? item : next;
+        });
+
+    for (const item of incoming) {
+        if (!currentIds.has(item.id)) {
+            merged.push(item);
+        }
+    }
+
+    return merged;
+}
+
 export function StatusPage() {
     const userIdMaybe = getUserId();
     const nav = useNavigate();
@@ -77,8 +97,10 @@ export function StatusPage() {
         void load();
 
         const t = setInterval(() => {
-            if (document.visibilityState === "visible") load();
-        }, 10000);
+            if (document.visibilityState === "visible") {
+                void pollStatus();
+            }
+        }, 4000);
 
         return () => clearInterval(t);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,6 +164,21 @@ export function StatusPage() {
         return false;
     }
 
+    function syncProposalInputs(sess: MatchSession[]) {
+        setProposal((prev) => {
+            const next = {...prev};
+            for (const ss of sess) {
+                if (!next[ss.id]) {
+                    next[ss.id] = {
+                        time: toLocalInput(ss.proposed_time),
+                        place: ss.proposed_place ?? "",
+                    };
+                }
+            }
+            return next;
+        });
+    }
+
     async function load() {
         setLoading(true);
         setErr(null);
@@ -154,29 +191,30 @@ export function StatusPage() {
             setSent(s);
             setReceived(r);
             setSessions(sess);
-
-            // init proposal inputs
-            setProposal((prev) => {
-                const next = {...prev};
-                for (const ss of sess) {
-                    if (!next[ss.id]) {
-                        next[ss.id] = {
-                            time: toLocalInput(ss.proposed_time),
-                            place: ss.proposed_place ?? "",
-                        };
-                    } else {
-                        next[ss.id] = {
-                            time: next[ss.id].time || toLocalInput(ss.proposed_time),
-                            place: ss.proposed_place ?? next[ss.id].place ?? "",
-                        };
-                    }
-                }
-                return next;
-            });
+            syncProposalInputs(sess);
         } catch (e: any) {
             handleApiError(e, "Failed to load status");
         } finally {
             setLoading(false);
+        }
+    }
+
+    async function pollStatus() {
+        try {
+            const [s, r, sess] = await Promise.all([
+                listSent(),
+                listReceived(),
+                listMySessions(),
+            ]);
+
+            setSent((prev) => mergeById(prev, s));
+            setReceived((prev) => mergeById(prev, r));
+            setSessions((prev) => mergeById(prev, sess));
+            syncProposalInputs(sess);
+        } catch (e: unknown) {
+            if (isApiError(e) && (e.status === 401 || e.status === 403)) {
+                nav("/login");
+            }
         }
     }
 
