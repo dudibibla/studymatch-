@@ -1,13 +1,19 @@
 import { Link, NavLink } from "react-router-dom";
 import { clearAuth, getUserId } from "../../utils/storage";
 import { useEffect, useState } from "react";
+import { getMySessionsSummary } from "../../api/matchSessions.api";
+import { MY_SESSIONS_POLL_INTERVAL_MS } from "../../constants/polling";
 import "./TopBar.css";
 
 export function TopBar() {
   const [userId, setUserIdState] = useState<number | null>(getUserId());
+  const [mySessionsPendingCount, setMySessionsPendingCount] = useState(0);
 
   useEffect(() => {
-    const handler = () => setUserIdState(getUserId());
+    const handler = () => {
+      setMySessionsPendingCount(0);
+      setUserIdState(getUserId());
+    };
     window.addEventListener("auth-changed", handler);
     window.addEventListener("storage", handler);
 
@@ -16,6 +22,40 @@ export function TopBar() {
       window.removeEventListener("storage", handler);
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!userId) {
+      return;
+    }
+
+    async function refreshMySessionsBadge() {
+      try {
+        const summary = await getMySessionsSummary();
+        if (!cancelled) {
+          setMySessionsPendingCount(summary.pending_count > 0 ? summary.pending_count : 0);
+        }
+      } catch {
+        if (!cancelled) {
+          setMySessionsPendingCount(0);
+        }
+      }
+    }
+
+    void refreshMySessionsBadge();
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refreshMySessionsBadge();
+      }
+    }, MY_SESSIONS_POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [userId]);
 
   function onLogout() {
     clearAuth();
@@ -37,7 +77,14 @@ export function TopBar() {
         ) : (
           <>
             <NavLink to="/matches" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Matches</NavLink>
-            <NavLink to="/status" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>My Sessions</NavLink>
+            <NavLink to="/status" className={({ isActive }) => `topbar__link topbar__link--with-badge${isActive ? " topbar__link--active" : ""}`}>
+              My Sessions
+              {mySessionsPendingCount > 0 && (
+                <span className="topbar__badge" aria-label={`${mySessionsPendingCount} pending My Sessions items`}>
+                  {mySessionsPendingCount > 99 ? "99+" : mySessionsPendingCount}
+                </span>
+              )}
+            </NavLink>
             <NavLink to="/questionnaire" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>My Type</NavLink>
             <NavLink to="/chat" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Chat</NavLink>
             <NavLink to="/me" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Profile</NavLink>

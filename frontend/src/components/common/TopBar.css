@@ -101,6 +101,33 @@
   background: rgba(94, 63, 38, 0.34);
 }
 
+.topbar__link--with-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: clamp(7px, 0.85vw, 10px);
+}
+
+.topbar__badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #b9441f;
+  color: #fffaf0;
+  border: 1px solid rgba(255, 250, 240, 0.92);
+  box-shadow: 0 4px 12px rgba(185, 68, 31, 0.25);
+
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .topbar__button {
   cursor: pointer;
   font: inherit;
@@ -142,6 +169,17 @@
   .topbar__link {
     padding: 6px 8px;
     font-size: 11px;
+  }
+
+  .topbar__link--with-badge {
+    gap: 4px;
+  }
+
+  .topbar__badge {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
   }
 }
 

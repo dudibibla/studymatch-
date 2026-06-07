@@ -28,6 +28,7 @@ import {
     getFeedbackForSession,
     type SessionFeedback,
 } from "../../api/sessionFeedback.api";
+import {MY_SESSIONS_POLL_INTERVAL_MS} from "../../constants/polling";
 
 function mergeById<T extends {id: number}>(current: T[], incoming: T[]) {
     const incomingById = new Map(incoming.map((item) => [item.id, item]));
@@ -100,7 +101,7 @@ export function StatusPage() {
             if (document.visibilityState === "visible") {
                 void pollStatus();
             }
-        }, 4000);
+        }, MY_SESSIONS_POLL_INTERVAL_MS);
 
         return () => clearInterval(t);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -385,7 +386,7 @@ export function StatusPage() {
 
     return (
         <div className="status-page">
-            <div style={{display: "grid", gap: 16}}>
+            <div className="status-shell">
                 <div className="status-header-row">
                     <h1>My Activity</h1>
                     <button className="status-refresh-btn" type="button" onClick={() => void load()} title="Refresh">
@@ -420,6 +421,7 @@ export function StatusPage() {
                     </button>
                 </div>
 
+                <div className="status-scroll-content">
                 {/* ── REQUESTS TAB ── */}
                 {activeTab === "requests" && (
                     <>
@@ -670,6 +672,8 @@ export function StatusPage() {
                         )}
                     </>
                 )}
+
+                </div>
 
                 <Modal
                     open={fbOpen}

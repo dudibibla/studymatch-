@@ -4,7 +4,7 @@
   inset: 0;
   overflow: hidden;
   box-sizing: border-box;
-  padding: clamp(76px, 13vh, 100px) clamp(12px, 3.2vw, 32px) clamp(12px, 3vh, 24px);
+  padding: clamp(126px, 17vh, 150px) clamp(12px, 3.2vw, 32px) clamp(12px, 3vh, 24px);
 
   display: flex;
   align-items: flex-start;
@@ -24,7 +24,7 @@
 
 .profile-page > div {
   width: min(720px, 100%);
-  max-height: calc(100dvh - clamp(92px, 16vh, 124px));
+  max-height: calc(100dvh - clamp(142px, 20vh, 174px));
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -263,10 +263,10 @@ button.profile-cancel-btn:hover {
 }
 
 @media (max-width: 700px) {
-  .profile-page { padding: 72px 10px 12px; }
+  .profile-page { padding: 118px 10px 12px; }
   .profile-page > div {
     width: 100%;
-    max-height: calc(100dvh - 84px);
+    max-height: calc(100dvh - 130px);
     border-radius: 24px;
   }
   .profile-hero { border-radius: 24px 24px 0 0; }

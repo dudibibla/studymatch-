@@ -1,0 +1,1 @@
+export const MY_SESSIONS_POLL_INTERVAL_MS = 4000;

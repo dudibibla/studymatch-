@@ -137,15 +137,17 @@ export function QuestionnairePage() {
 
   return (
     <div className="questionnaire-page">
-      <div style={{ maxWidth: 720 }}>
-        <h1>Your Study Type</h1>
+      <div className="questionnaire-card">
+        <div className="q-static-header">
+          <h1>Your Study Type</h1>
 
-        {/* Progress bar */}
-        <div className="q-progress-wrap">
-          <div className="q-progress-bar" style={{ width: `${progressPct}%` }} />
-        </div>
-        <div className="q-progress-label">
-          Step {step + 1} of {STEPS.length}
+          {/* Progress bar */}
+          <div className="q-progress-wrap">
+            <div className="q-progress-bar" style={{ width: `${progressPct}%` }} />
+          </div>
+          <div className="q-progress-label">
+            Step {step + 1} of {STEPS.length}
+          </div>
         </div>
 
         {/* Section header */}
@@ -156,67 +158,69 @@ export function QuestionnairePage() {
           </div>
         </div>
 
-        <div style={{ display: "grid", gap: 12 }}>
-          {current.questions.map((q) => (
-            <div key={q.code} className="q-question">
-              <div className="q-question-text">{q.text}</div>
+        <div className="q-scroll-content">
+          <div className="q-questions-list">
+            {current.questions.map((q) => (
+              <div key={q.code} className="q-question">
+                <div className="q-question-text">{q.text}</div>
 
-              <div className="q-options">
-                {OPTIONS.map((opt) => {
-                  const selected = answers[q.code] === opt.value;
-                  return (
-                    <label
-                      key={opt.value}
-                      className={`q-option ${selected ? "q-option--selected" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name={q.code}
-                        value={opt.value}
-                        checked={selected}
-                        onChange={() => setAnswer(q.code, opt.value)}
-                        className="q-radio"
-                      />
-                      {opt.label}
-                    </label>
-                  );
-                })}
+                <div className="q-options">
+                  {OPTIONS.map((opt) => {
+                    const selected = answers[q.code] === opt.value;
+                    return (
+                      <label
+                        key={opt.value}
+                        className={`q-option ${selected ? "q-option--selected" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name={q.code}
+                          value={opt.value}
+                          checked={selected}
+                          onChange={() => setAnswer(q.code, opt.value)}
+                          className="q-radio"
+                        />
+                        {opt.label}
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        {err && <div className="q-error">{err}</div>}
+          {err && <div className="q-error">{err}</div>}
 
-        <div className="q-nav">
-          <button
-            type="button"
-            className="q-btn q-btn--back"
-            disabled={step === 0 || loading}
-            onClick={() => setStep((s) => s - 1)}
-          >
-            ← Back
-          </button>
-
-          {step < STEPS.length - 1 ? (
+          <div className="q-nav">
             <button
               type="button"
-              className="q-btn q-btn--next"
-              disabled={!stepComplete || loading}
-              onClick={() => setStep((s) => s + 1)}
+              className="q-btn q-btn--back"
+              disabled={step === 0 || loading}
+              onClick={() => setStep((s) => s - 1)}
             >
-              Next →
+              ← Back
             </button>
-          ) : (
-            <button
-              type="button"
-              className="q-btn q-btn--finish"
-              disabled={!allComplete || loading}
-              onClick={onFinish}
-            >
-              {loading ? "Saving..." : "See my matches →"}
-            </button>
-          )}
+
+            {step < STEPS.length - 1 ? (
+              <button
+                type="button"
+                className="q-btn q-btn--next"
+                disabled={!stepComplete || loading}
+                onClick={() => setStep((s) => s + 1)}
+              >
+                Next →
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="q-btn q-btn--finish"
+                disabled={!allComplete || loading}
+                onClick={onFinish}
+              >
+                {loading ? "Saving..." : "See my matches →"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
