@@ -19,6 +19,11 @@ export type MatchSessionContact = {
     other_phone_number: string;
 };
 
+export type MySessionsSummary = {
+    pending_count: number;
+    has_pending: boolean;
+};
+
 export function createSession(match_request_id: number) {
     return api<MatchSession>("/match-sessions", {
         method: "POST",
@@ -30,6 +35,10 @@ export function createSession(match_request_id: number) {
 export function listMySessions(status?: string) {
     const qs = status ? `?status=${encodeURIComponent(status)}` : "";
     return api<MatchSession[]>(`/match-sessions/me${qs}`, {method: "GET"});
+}
+
+export function getMySessionsSummary() {
+    return api<MySessionsSummary>("/api/matching/my-sessions/summary/", {method: "GET"});
 }
 
 export function updateSession(

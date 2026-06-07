@@ -247,6 +247,21 @@ def list_my_sessions(request):
     return Response([_serialize_session(session, request) for session in qs])
 
 
+@api_view(["GET"])
+def my_sessions_summary(request):
+    pending_count = MatchRequest.objects.filter(
+        target=request.user,
+        status="pending",
+    ).count()
+
+    return Response(
+        {
+            "pending_count": pending_count,
+            "has_pending": pending_count > 0,
+        }
+    )
+
+
 @api_view(["GET", "PATCH"])
 def session_detail(request, session_id):
     try:
