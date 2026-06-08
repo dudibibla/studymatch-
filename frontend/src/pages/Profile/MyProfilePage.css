@@ -109,8 +109,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #c0392b;
-  color: #fff;
+  background: #9c4f1f;
+  color: #fff8e9;
   border: none;
   cursor: pointer;
   font-size: 10px;
@@ -124,7 +124,7 @@
 }
 
 .profile-avatar-remove:hover {
-  background: #a93226;
+  background: #7a3c15;
 }
 
 .profile-avatar-err {
