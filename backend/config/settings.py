@@ -96,7 +96,7 @@ else:
             "USER": "smuser",
             "PASSWORD": "smpass123",
             "HOST": "localhost",
-            "PORT": "5432",
+            "PORT": "5433",
         }
     }
 

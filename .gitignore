@@ -35,3 +35,7 @@ backend/ml/__pycache__/
 
 # Python caches
 backend/**/__pycache__/
+
+backend/media/
+
+backend/media/
