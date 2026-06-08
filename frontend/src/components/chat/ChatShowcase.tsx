@@ -368,7 +368,11 @@ export function ChatShowcase() {
                             const details = [match.course, match.topic].filter(Boolean).join(" / ");
                             return (
                                 <div key={`${match.id}-${match.user.id}`} className="match-row">
-                                    <div className="match-avatar">{getInitials(match.user)}</div>
+                                    <div className="match-avatar">
+                                        {match.user.avatar_illustrated_url || match.user.avatar_url
+                                            ? <img src={match.user.avatar_illustrated_url ?? match.user.avatar_url ?? ""} alt="" />
+                                            : getInitials(match.user)}
+                                    </div>
                                     <div className="match-info">
                                         <div className="match-name-line">
                                             <div className="match-name">{getDisplayName(match.user)}</div>
@@ -413,7 +417,11 @@ export function ChatShowcase() {
                         return (
                             <div key={m.id} className={`bubble ${mine ? "me" : "other"}`}>
                                 {!mine && (
-                                    <div className="avatar">{getInitials(m.user)}</div>
+                                    <div className="avatar">
+                                        {m.user?.avatar_illustrated_url || m.user?.avatar_url
+                                            ? <img src={m.user.avatar_illustrated_url ?? m.user.avatar_url ?? ""} alt="" />
+                                            : getInitials(m.user)}
+                                    </div>
                                 )}
                                 <div className="bubble-inner">
                                     {m.reply_to && (
@@ -450,7 +458,11 @@ export function ChatShowcase() {
                                     </div>
                                 </div>
                                 {mine && (
-                                    <div className="avatar avatar-me">{getInitials(m.user)}</div>
+                                    <div className="avatar avatar-me">
+                                        {m.user?.avatar_illustrated_url || m.user?.avatar_url
+                                            ? <img src={m.user.avatar_illustrated_url ?? m.user.avatar_url ?? ""} alt="" />
+                                            : getInitials(m.user)}
+                                    </div>
                                 )}
                             </div>
                         );

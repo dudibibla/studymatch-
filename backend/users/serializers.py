@@ -28,10 +28,32 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class MeSerializer(serializers.ModelSerializer):
     full_name = serializers.SerializerMethodField()
+    avatar_url = serializers.SerializerMethodField()
+    avatar_illustrated_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name"]
+        fields = ["id", "email", "full_name", "avatar_url", "avatar_illustrated_url"]
 
     def get_full_name(self, obj):
         return obj.first_name
+
+    def _build_url(self, file_field):
+        if not file_field:
+            return None
+        request = self.context.get("request")
+        if request:
+            return request.build_absolute_uri(file_field.url)
+        return file_field.url
+
+    def get_avatar_url(self, obj):
+        try:
+            return self._build_url(obj.studentprofile.avatar)
+        except Exception:
+            return None
+
+    def get_avatar_illustrated_url(self, obj):
+        try:
+            return self._build_url(obj.studentprofile.avatar_illustrated)
+        except Exception:
+            return None

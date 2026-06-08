@@ -4,6 +4,8 @@ export type ChatUser = {
   id: number;
   email: string;
   full_name?: string;
+  avatar_url?: string | null;
+  avatar_illustrated_url?: string | null;
 };
 
 export type ChatMessage = {

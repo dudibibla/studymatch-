@@ -22,7 +22,7 @@ def list_messages(request):
     limit = int(request.query_params.get("limit") or 30)
     limit = max(1, min(limit, 100))
 
-    qs = ChatMessage.objects.select_related("user", "reply_to").all()
+    qs = ChatMessage.objects.select_related("user", "user__studentprofile", "reply_to", "reply_to__user", "reply_to__user__studentprofile").all()
 
     if after_id:
         try:
@@ -31,7 +31,7 @@ def list_messages(request):
             return Response({"detail": "after_id must be int"}, status=status.HTTP_400_BAD_REQUEST)
 
     qs = qs.order_by("id")[:limit]
-    return Response(ChatMessageOutSerializer(qs, many=True).data)
+    return Response(ChatMessageOutSerializer(qs, many=True, context={"request": request}).data)
 
 
 @api_view(["POST"])
@@ -54,7 +54,7 @@ def create_message(request):
         reply_to=reply_to,
     )
 
-    return Response(ChatMessageOutSerializer(msg).data, status=status.HTTP_201_CREATED)
+    return Response(ChatMessageOutSerializer(msg, context={"request": request}).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(["GET"])
@@ -88,7 +88,7 @@ def list_private_conversation_users(request):
     messages = (
         PrivateMessage.objects
         .filter(Q(sender=request.user) | Q(receiver=request.user))
-        .select_related("sender", "receiver")
+        .select_related("sender", "sender__studentprofile", "receiver", "receiver__studentprofile")
         .order_by("-created_at")
     )
 
@@ -106,7 +106,7 @@ def list_private_conversation_users(request):
             }
 
         if summaries_by_user_id[other_user.id]["last_message"] is None:
-            summaries_by_user_id[other_user.id]["last_message"] = PrivateMessageOutSerializer(message).data
+            summaries_by_user_id[other_user.id]["last_message"] = PrivateMessageOutSerializer(message, context={"request": request}).data
 
     for summary in summaries_by_user_id.values():
         summary["unread_count"] = PrivateMessage.objects.filter(
@@ -133,7 +133,7 @@ def get_private_conversation(request, user_id):
             Q(sender=request.user, receiver=other_user)
             | Q(sender=other_user, receiver=request.user)
         )
-        .select_related("sender", "receiver")
+        .select_related("sender", "sender__studentprofile", "receiver", "receiver__studentprofile")
         .order_by("id")
     )
 
@@ -143,7 +143,7 @@ def get_private_conversation(request, user_id):
         is_read=False,
     ).update(is_read=True)
 
-    return Response(PrivateMessageOutSerializer(qs, many=True).data)
+    return Response(PrivateMessageOutSerializer(qs, many=True, context={"request": request}).data)
 
 
 @api_view(["POST"])
@@ -164,4 +164,4 @@ def create_private_message(request, user_id):
         content=serializer.validated_data["content"].strip(),
     )
 
-    return Response(PrivateMessageOutSerializer(message).data, status=status.HTTP_201_CREATED)
+    return Response(PrivateMessageOutSerializer(message, context={"request": request}).data, status=status.HTTP_201_CREATED)
