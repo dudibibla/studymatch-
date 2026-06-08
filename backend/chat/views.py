@@ -22,7 +22,7 @@ def list_messages(request):
     limit = int(request.query_params.get("limit") or 30)
     limit = max(1, min(limit, 100))
 
-    qs = ChatMessage.objects.select_related("user", "user__student_profile", "reply_to", "reply_to__user", "reply_to__user__student_profile").all()
+    qs = ChatMessage.objects.select_related("user", "reply_to", "reply_to__user").all()
 
     if after_id:
         try:
@@ -88,7 +88,7 @@ def list_private_conversation_users(request):
     messages = (
         PrivateMessage.objects
         .filter(Q(sender=request.user) | Q(receiver=request.user))
-        .select_related("sender", "sender__studentprofile", "receiver", "receiver__studentprofile")
+        .select_related("sender", "receiver")
         .order_by("-created_at")
     )
 
@@ -133,7 +133,7 @@ def get_private_conversation(request, user_id):
             Q(sender=request.user, receiver=other_user)
             | Q(sender=other_user, receiver=request.user)
         )
-        .select_related("sender", "sender__studentprofile", "receiver", "receiver__studentprofile")
+        .select_related("sender", "receiver")
         .order_by("id")
     )
 
