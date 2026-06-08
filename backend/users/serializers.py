@@ -48,12 +48,12 @@ class MeSerializer(serializers.ModelSerializer):
 
     def get_avatar_url(self, obj):
         try:
-            return self._build_url(obj.studentprofile.avatar)
+            return self._build_url(obj.student_profile.avatar)
         except Exception:
             return None
 
     def get_avatar_illustrated_url(self, obj):
         try:
-            return self._build_url(obj.studentprofile.avatar_illustrated)
+            return self._build_url(obj.student_profile.avatar_illustrated)
         except Exception:
             return None

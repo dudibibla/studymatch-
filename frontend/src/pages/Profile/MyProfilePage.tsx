@@ -160,6 +160,16 @@ export function MyProfilePage() {
                         <div className="profile-avatar-overlay">
                             {avatarUploading ? "..." : "📷"}
                         </div>
+                        {(profile.avatar_url || profile.avatar_illustrated_url) && !avatarUploading && (
+                            <button
+                                type="button"
+                                className="profile-avatar-remove"
+                                onClick={onAvatarDelete}
+                                title="Remove photo"
+                            >
+                                ✕
+                            </button>
+                        )}
                     </div>
                     <input
                         ref={fileInputRef}
@@ -168,16 +178,6 @@ export function MyProfilePage() {
                         style={{ display: "none" }}
                         onChange={onAvatarChange}
                     />
-                    {(profile.avatar_url || profile.avatar_illustrated_url) && !avatarUploading && (
-                        <button
-                            type="button"
-                            className="profile-avatar-remove"
-                            onClick={onAvatarDelete}
-                            title="Remove photo"
-                        >
-                            ✕
-                        </button>
-                    )}
                     <div className="profile-hero-info">
                         <div className="profile-hero-name">{profile.user?.full_name ?? "-"}</div>
                         {heroSub && <div className="profile-hero-sub">{heroSub}</div>}

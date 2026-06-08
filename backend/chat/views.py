@@ -22,7 +22,7 @@ def list_messages(request):
     limit = int(request.query_params.get("limit") or 30)
     limit = max(1, min(limit, 100))
 
-    qs = ChatMessage.objects.select_related("user", "user__studentprofile", "reply_to", "reply_to__user", "reply_to__user__studentprofile").all()
+    qs = ChatMessage.objects.select_related("user", "user__student_profile", "reply_to", "reply_to__user", "reply_to__user__student_profile").all()
 
     if after_id:
         try:
