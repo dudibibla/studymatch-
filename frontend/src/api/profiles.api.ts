@@ -1,4 +1,4 @@
-import {api} from "./client";
+import {api, apiMultipart} from "./client";
 
 export type UserMini = {
     id: number;
@@ -17,18 +17,16 @@ export type UpsertProfilePayload = {
 };
 
 export type Profile = UpsertProfilePayload & {
-    id?: number; // לפעמים נוח, לא חובה אבל לרוב יש
+    id?: number;
     city?: string;
     cognitive_style?: number | null;
     communication_style?: number | null;
     social_style?: number | null;
     motivation_style?: number | null;
-
-    // ✅ מגיע מהבקאנד אחרי התיקון
     user?: UserMini | null;
-
-    // (אם תרצה גם user_id)
     user_id?: number;
+    avatar_url?: string | null;
+    avatar_illustrated_url?: string | null;
 };
 
 export function upsertProfile(payload: UpsertProfilePayload) {
@@ -40,4 +38,10 @@ export function upsertProfile(payload: UpsertProfilePayload) {
 
 export function getProfile() {
     return api<Profile>("/profiles/me", {method: "GET"});
+}
+
+export function uploadAvatar(file: File) {
+    const form = new FormData();
+    form.append("avatar", file);
+    return apiMultipart<Profile>("/profiles/me/avatar", form);
 }

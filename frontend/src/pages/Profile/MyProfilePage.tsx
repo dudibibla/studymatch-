@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getProfile, upsertProfile } from "../../api/profiles.api";
+import { useEffect, useRef, useState } from "react";
+import { getProfile, uploadAvatar, upsertProfile } from "../../api/profiles.api";
 import type { Profile } from "../../api/profiles.api";
 import "./MyProfilePage.css";
 import { latinFieldError, phoneError } from "../../utils/validators";
@@ -29,6 +29,10 @@ export function MyProfilePage() {
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveErr, setSaveErr] = useState<string | null>(null);
+
+    const [avatarUploading, setAvatarUploading] = useState(false);
+    const [avatarErr, setAvatarErr] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [institution, setInstitution] = useState("");
     const [city, setCity] = useState("");
@@ -102,6 +106,22 @@ export function MyProfilePage() {
         }
     }
 
+    async function onAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setAvatarErr(null);
+        setAvatarUploading(true);
+        try {
+            const updated = await uploadAvatar(file);
+            setProfile((prev) => prev ? { ...prev, avatar_url: updated.avatar_url, avatar_illustrated_url: updated.avatar_illustrated_url } : prev);
+        } catch (err: any) {
+            setAvatarErr(err?.message ?? "Upload failed");
+        } finally {
+            setAvatarUploading(false);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+    }
+
     if (loading) return <div className="profile-page"><h1>Loading...</h1></div>;
     if (err) return <div className="profile-page"><div className="profile-error">{err}</div></div>;
     if (!profile) return <div className="profile-page"><div>No profile found.</div></div>;
@@ -113,10 +133,31 @@ export function MyProfilePage() {
             <div>
                 {/* Hero */}
                 <div className="profile-hero">
-                    <div className="profile-avatar">{getInitials(profile.user?.full_name)}</div>
+                    <div className="profile-avatar-wrap" onClick={() => !avatarUploading && fileInputRef.current?.click()} title="Click to change photo">
+                        {profile.avatar_illustrated_url || profile.avatar_url ? (
+                            <img
+                                className="profile-avatar profile-avatar--img"
+                                src={profile.avatar_illustrated_url ?? profile.avatar_url ?? ""}
+                                alt="Profile illustration"
+                            />
+                        ) : (
+                            <div className="profile-avatar">{getInitials(profile.user?.full_name)}</div>
+                        )}
+                        <div className="profile-avatar-overlay">
+                            {avatarUploading ? "..." : "📷"}
+                        </div>
+                    </div>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        style={{ display: "none" }}
+                        onChange={onAvatarChange}
+                    />
                     <div className="profile-hero-info">
                         <div className="profile-hero-name">{profile.user?.full_name ?? "-"}</div>
                         {heroSub && <div className="profile-hero-sub">{heroSub}</div>}
+                        {avatarErr && <div className="profile-avatar-err">{avatarErr}</div>}
                     </div>
                     {!editing && (
                         <button type="button" className="profile-edit-fab" onClick={startEdit}>

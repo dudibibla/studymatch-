@@ -1,12 +1,14 @@
 from django.db import transaction
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, parser_classes
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from matching.models import UserPreferenceWeights
 from ml.predict import predict_match_probability
 from .models import DismissedSuggestion, StudentAnswer, StudentProfile
 from .serializers import StudentAnswersSubmitSerializer, StudentProfileSerializer
+from .utils import cartoonify
 
 COG = ["COG_1", "COG_2", "COG_3"]
 COMM = ["COMM_1", "COMM_2", "COMM_3"]
@@ -35,23 +37,25 @@ def _get_or_create_weights(user):
 
 @api_view(["GET", "POST"])
 def me_profile(request):
+    ctx = {"request": request}
+
     if request.method == "GET":
         try:
             profile = StudentProfile.objects.select_related("user").get(user=request.user)
         except StudentProfile.DoesNotExist:
             return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
 
-        return Response(StudentProfileSerializer(profile).data)
+        return Response(StudentProfileSerializer(profile, context=ctx).data)
 
     try:
         profile = StudentProfile.objects.select_related("user").get(user=request.user)
-        serializer = StudentProfileSerializer(profile, data=request.data, partial=True)
+        serializer = StudentProfileSerializer(profile, data=request.data, partial=True, context=ctx)
     except StudentProfile.DoesNotExist:
-        serializer = StudentProfileSerializer(data=request.data)
+        serializer = StudentProfileSerializer(data=request.data, context=ctx)
 
     serializer.is_valid(raise_exception=True)
     obj = serializer.save(user=request.user)
-    return Response(StudentProfileSerializer(obj).data)
+    return Response(StudentProfileSerializer(obj, context=ctx).data)
 
 
 @api_view(["GET", "POST"])
@@ -183,6 +187,44 @@ def get_suggestions(request):
     )[:limit]
 
     return Response({"count": len(ranked), "results": ranked})
+
+
+@api_view(["POST"])
+@parser_classes([MultiPartParser])
+def upload_avatar(request):
+    if "avatar" not in request.FILES:
+        return Response({"detail": "No file provided"}, status=status.HTTP_400_BAD_REQUEST)
+
+    file = request.FILES["avatar"]
+    allowed = {"image/jpeg", "image/png", "image/webp"}
+    if file.content_type not in allowed:
+        return Response({"detail": "Only JPEG, PNG and WebP images are supported"}, status=status.HTTP_400_BAD_REQUEST)
+
+    if file.size > 8 * 1024 * 1024:
+        return Response({"detail": "File too large (max 8 MB)"}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        profile = StudentProfile.objects.get(user=request.user)
+    except StudentProfile.DoesNotExist:
+        return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    # Delete old files if they exist
+    if profile.avatar:
+        profile.avatar.delete(save=False)
+    if profile.avatar_illustrated:
+        profile.avatar_illustrated.delete(save=False)
+
+    profile.avatar = file
+    profile.save(update_fields=["avatar"])
+
+    try:
+        illustrated_path = cartoonify(profile.avatar.path)
+        profile.avatar_illustrated = illustrated_path
+        profile.save(update_fields=["avatar_illustrated"])
+    except Exception:
+        pass
+
+    return Response(StudentProfileSerializer(profile, context={"request": request}).data)
 
 
 @api_view(["POST"])
