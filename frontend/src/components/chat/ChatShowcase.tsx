@@ -21,6 +21,8 @@ type ApprovedMatch = {
     unread_count: number;
 };
 
+type MobileChatView = "campus" | "matches" | "private";
+
 export function ChatShowcase() {
     const myUserId = getUserId();
     const canPost = !!getToken();
@@ -37,6 +39,7 @@ export function ChatShowcase() {
     const [approvedMatches, setApprovedMatches] = useState<ApprovedMatch[]>([]);
     const [matchesLoading, setMatchesLoading] = useState(false);
     const [matchesErr, setMatchesErr] = useState<string | null>(null);
+    const [mobileView, setMobileView] = useState<MobileChatView>("campus");
 
     const listRef = useRef<HTMLDivElement | null>(null);
     const privateListRef = useRef<HTMLDivElement | null>(null);
@@ -284,8 +287,16 @@ export function ChatShowcase() {
         }
     }
 
+    function selectMobileView(view: Exclude<MobileChatView, "private">) {
+        if (mobileView === "private") {
+            closePrivateDrawer();
+        }
+        setMobileView(view);
+    }
+
     async function openPrivateDrawer(user: ChatUser) {
         if (!canPost || user.id === myUserId) return;
+        setMobileView("private");
         setPrivateUser(user);
         setPrivateText("");
         setPrivateErr(null);
@@ -315,6 +326,7 @@ export function ChatShowcase() {
         setPrivateMessages([]);
         setPrivateText("");
         setPrivateErr(null);
+        setMobileView("matches");
     }
 
     const canSendPrivate = privateText.trim().length >= 1 && privateText.trim().length <= 500;
@@ -345,7 +357,27 @@ export function ChatShowcase() {
     }
 
     return (
-        <div className={`chat-shell ${privateUser ? "private-open" : ""}`}>
+        <div className={`chat-shell ${privateUser ? "private-open" : ""} mobile-view-${mobileView}`}>
+        {canPost && (
+            <div className="chat-mobile-tabs" aria-label="Chat sections">
+                <button
+                    type="button"
+                    className={`chat-mobile-tab ${mobileView === "campus" ? "active" : ""}`}
+                    onClick={() => selectMobileView("campus")}
+                    aria-pressed={mobileView === "campus"}
+                >
+                    Campus Chat
+                </button>
+                <button
+                    type="button"
+                    className={`chat-mobile-tab ${mobileView === "matches" ? "active" : ""}`}
+                    onClick={() => selectMobileView("matches")}
+                    aria-pressed={mobileView === "matches"}
+                >
+                    Match Chats
+                </button>
+            </div>
+        )}
         {canPost && (
             <aside className="chat-side" aria-label="My matches">
                 <div className="chat-side-header">

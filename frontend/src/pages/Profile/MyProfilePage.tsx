@@ -145,7 +145,7 @@ export function MyProfilePage() {
 
     return (
         <div className="profile-page">
-            <div>
+            <div className="profile-card">
                 {/* Hero */}
                 <div className="profile-hero">
                     <div className="profile-avatar-wrap" onClick={() => !avatarUploading && fileInputRef.current?.click()} title="Click to change photo">
