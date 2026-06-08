@@ -189,9 +189,25 @@ def get_suggestions(request):
     return Response({"count": len(ranked), "results": ranked})
 
 
-@api_view(["POST"])
+@api_view(["POST", "DELETE"])
 @parser_classes([MultiPartParser])
-def upload_avatar(request):
+def avatar_view(request):
+    try:
+        profile = StudentProfile.objects.get(user=request.user)
+    except StudentProfile.DoesNotExist:
+        return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == "DELETE":
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+        if profile.avatar_illustrated:
+            profile.avatar_illustrated.delete(save=False)
+        profile.avatar = None
+        profile.avatar_illustrated = None
+        profile.save(update_fields=["avatar", "avatar_illustrated"])
+        return Response(StudentProfileSerializer(profile, context={"request": request}).data)
+
+    # POST — upload new avatar
     if "avatar" not in request.FILES:
         return Response({"detail": "No file provided"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -203,12 +219,6 @@ def upload_avatar(request):
     if file.size > 8 * 1024 * 1024:
         return Response({"detail": "File too large (max 8 MB)"}, status=status.HTTP_400_BAD_REQUEST)
 
-    try:
-        profile = StudentProfile.objects.get(user=request.user)
-    except StudentProfile.DoesNotExist:
-        return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
-
-    # Delete old files if they exist
     if profile.avatar:
         profile.avatar.delete(save=False)
     if profile.avatar_illustrated:

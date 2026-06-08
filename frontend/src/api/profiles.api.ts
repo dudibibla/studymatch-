@@ -45,3 +45,7 @@ export function uploadAvatar(file: File) {
     form.append("avatar", file);
     return apiMultipart<Profile>("/profiles/me/avatar", form);
 }
+
+export function deleteAvatar() {
+    return api<Profile>("/profiles/me/avatar", { method: "DELETE" });
+}

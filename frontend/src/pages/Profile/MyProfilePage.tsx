@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getProfile, uploadAvatar, upsertProfile } from "../../api/profiles.api";
+import { deleteAvatar, getProfile, uploadAvatar, upsertProfile } from "../../api/profiles.api";
 import type { Profile } from "../../api/profiles.api";
 import "./MyProfilePage.css";
 import { latinFieldError, phoneError } from "../../utils/validators";
@@ -122,6 +122,20 @@ export function MyProfilePage() {
         }
     }
 
+    async function onAvatarDelete(e: React.MouseEvent) {
+        e.stopPropagation();
+        setAvatarErr(null);
+        setAvatarUploading(true);
+        try {
+            const updated = await deleteAvatar();
+            setProfile((prev) => prev ? { ...prev, avatar_url: updated.avatar_url, avatar_illustrated_url: updated.avatar_illustrated_url } : prev);
+        } catch (err: any) {
+            setAvatarErr(err?.message ?? "Remove failed");
+        } finally {
+            setAvatarUploading(false);
+        }
+    }
+
     if (loading) return <div className="profile-page"><h1>Loading...</h1></div>;
     if (err) return <div className="profile-page"><div className="profile-error">{err}</div></div>;
     if (!profile) return <div className="profile-page"><div>No profile found.</div></div>;
@@ -154,6 +168,16 @@ export function MyProfilePage() {
                         style={{ display: "none" }}
                         onChange={onAvatarChange}
                     />
+                    {(profile.avatar_url || profile.avatar_illustrated_url) && !avatarUploading && (
+                        <button
+                            type="button"
+                            className="profile-avatar-remove"
+                            onClick={onAvatarDelete}
+                            title="Remove photo"
+                        >
+                            ✕
+                        </button>
+                    )}
                     <div className="profile-hero-info">
                         <div className="profile-hero-name">{profile.user?.full_name ?? "-"}</div>
                         {heroSub && <div className="profile-hero-sub">{heroSub}</div>}
