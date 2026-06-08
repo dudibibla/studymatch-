@@ -35,6 +35,55 @@ def _get_or_create_weights(user):
     return weights
 
 
+def _norm_text(value) -> str:
+    return " ".join(str(value or "").strip().lower().split())
+
+
+CITY_ALIASES = {
+    "beer sheva": "beer sheva",
+    "beersheba": "beer sheva",
+    "be'er sheva": "beer sheva",
+    "באר שבע": "beer sheva",
+    "tel aviv": "tel aviv",
+    "tel-aviv": "tel aviv",
+    "תל אביב": "tel aviv",
+    "jerusalem": "jerusalem",
+    "ירושלים": "jerusalem",
+    "haifa": "haifa",
+    "חיפה": "haifa",
+    "ramat gan": "ramat gan",
+    "רמת גן": "ramat gan",
+    "petah tikva": "petah tikva",
+    "פתח תקווה": "petah tikva",
+    "פתח תקוה": "petah tikva",
+    "herzliya": "herzliya",
+    "הרצליה": "herzliya",
+    "rishon lezion": "rishon lezion",
+    "rishon le zion": "rishon lezion",
+    "ראשון לציון": "rishon lezion",
+}
+
+
+def _norm_city(value) -> str:
+    normalized = _norm_text(value)
+    return CITY_ALIASES.get(normalized, normalized)
+
+
+def _year_similarity(my_year, candidate_year) -> float:
+    try:
+        my_value = int(str(my_year).strip())
+        candidate_value = int(str(candidate_year).strip())
+    except (TypeError, ValueError):
+        return 1.0 if _norm_text(my_year) and _norm_text(my_year) == _norm_text(candidate_year) else 0.0
+
+    diff = abs(my_value - candidate_value)
+    if diff == 0:
+        return 1.0
+    if diff == 1:
+        return 0.5
+    return 0.0
+
+
 @api_view(["GET", "POST"])
 def me_profile(request):
     ctx = {"request": request}
@@ -111,9 +160,6 @@ def get_suggestions(request):
         limit = 10
     limit = max(1, min(limit, 50))
 
-    same_institution = request.query_params.get("same_institution", "false").lower() == "true"
-    same_department = request.query_params.get("same_department", "false").lower() == "true"
-
     try:
         me = StudentProfile.objects.select_related("user").get(user=request.user)
     except StudentProfile.DoesNotExist:
@@ -125,14 +171,9 @@ def get_suggestions(request):
             status=status.HTTP_409_CONFLICT,
         )
 
-    weights = _get_or_create_weights(request.user)
+    _get_or_create_weights(request.user)
     dismissed_ids = DismissedSuggestion.objects.filter(user=request.user).values_list("dismissed_user_id", flat=True)
     candidates = StudentProfile.objects.select_related("user").exclude(user=request.user).exclude(user_id__in=dismissed_ids)
-
-    if same_institution:
-        candidates = candidates.filter(institution=me.institution)
-    if same_department:
-        candidates = candidates.filter(department=me.department)
 
     candidates = candidates.filter(
         cognitive_style__isnull=False,
@@ -141,7 +182,7 @@ def get_suggestions(request):
         motivation_style__isnull=False,
     )
 
-    def score(profile: StudentProfile) -> float:
+    def score(profile: StudentProfile) -> tuple[float, dict, list[str]]:
         trait_diff = (
                 abs(me.cognitive_style - profile.cognitive_style)
                 + abs(me.communication_style - profile.communication_style)
@@ -150,19 +191,74 @@ def get_suggestions(request):
         )
         traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
 
-        inst_sim = 1.0 if me.institution == profile.institution else 0.0
-        city_sim = 0.5 if (not me.city or not profile.city) else (1.0 if me.city == profile.city else 0.0)
-        dept_sim = 1.0 if me.department == profile.department else 0.0
-        year_sim = 1.0 if me.year_of_study == profile.year_of_study else 0.0
+        my_city = _norm_city(me.city)
+        candidate_city = _norm_city(profile.city)
+        candidate_city_missing = not candidate_city
+        city_missing = not my_city or candidate_city_missing
+        city_sim = 0.3 if city_missing else (1.0 if my_city == candidate_city else 0.0)
 
-        # Traits are the primary signal; location adds bonus points
-        bonus = inst_sim * 0.15 + city_sim * 0.05 + dept_sim * 0.15 + year_sim * 0.05
-        return min(1.0, traits_sim + bonus)
+        my_institution = _norm_text(me.institution)
+        candidate_institution = _norm_text(profile.institution)
+        institution_missing = not candidate_institution
+        inst_sim = 1.0 if my_institution and my_institution == candidate_institution else 0.0
+
+        my_department = _norm_text(me.department)
+        candidate_department = _norm_text(profile.department)
+        dept_sim = 1.0 if my_department and my_department == candidate_department else 0.0
+
+        year_sim = _year_similarity(me.year_of_study, profile.year_of_study)
+
+        my_degree = _norm_text(me.degree_type)
+        candidate_degree = _norm_text(profile.degree_type)
+        degree_sim = 1.0 if my_degree and my_degree == candidate_degree else 0.0
+
+        final_score = (
+            traits_sim * 0.35
+            + city_sim * 0.25
+            + inst_sim * 0.20
+            + dept_sim * 0.10
+            + year_sim * 0.07
+            + degree_sim * 0.03
+        )
+
+        if not city_missing and city_sim == 0.0:
+            final_score = min(final_score, 0.85)
+            if inst_sim == 0.0:
+                final_score = min(final_score, 0.75)
+        if inst_sim == 0.0 and dept_sim == 0.0:
+            final_score = min(final_score, 0.80)
+        if candidate_city_missing and institution_missing:
+            final_score = min(final_score, 0.70)
+
+        reasons = []
+        if traits_sim >= 0.75:
+            reasons.append("Similar study style")
+        if city_sim == 1.0:
+            reasons.append("Same city")
+        if inst_sim == 1.0:
+            reasons.append("Same institution")
+        if dept_sim == 1.0:
+            reasons.append("Same department")
+        if year_sim == 1.0:
+            reasons.append("Same year")
+        elif year_sim == 0.5:
+            reasons.append("Nearby year")
+        if degree_sim == 1.0:
+            reasons.append("Same degree")
+
+        signals = {
+            "same_city": city_sim == 1.0,
+            "same_institution": inst_sim == 1.0,
+            "same_department": dept_sim == 1.0,
+            "same_year": year_sim == 1.0,
+        }
+
+        return min(1.0, final_score), signals, reasons
 
     ranked_candidates = []
 
     for profile in candidates:
-        s = score(profile)
+        s, signals, reasons = score(profile)
         ml = predict_match_probability(request.user, profile.user)
 
         final = s
@@ -178,13 +274,25 @@ def get_suggestions(request):
             "city": profile.city,
             "department": profile.department,
             "year_of_study": profile.year_of_study,
+            "reasons": reasons,
+            "_sort": (
+                final,
+                signals["same_city"],
+                signals["same_institution"],
+                signals["same_department"],
+                signals["same_year"],
+                -profile.user_id,
+            ),
         })
 
     ranked = sorted(
         ranked_candidates,
-        key=lambda item: item["final_score"],
+        key=lambda item: item["_sort"],
         reverse=True,
     )[:limit]
+
+    for item in ranked:
+        item.pop("_sort", None)
 
     return Response({"count": len(ranked), "results": ranked})
 
