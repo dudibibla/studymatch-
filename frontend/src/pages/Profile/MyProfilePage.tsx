@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { deleteAvatar, getProfile, uploadAvatar, upsertProfile } from "../../api/profiles.api";
 import type { Profile } from "../../api/profiles.api";
 import "./MyProfilePage.css";
-import { latinFieldError, phoneError } from "../../utils/validators";
-import { DEGREE_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
+import { latinFieldError, cityError, phoneError } from "../../utils/validators";
+import { DEGREE_OPTIONS, DEPARTMENT_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
+import { AppSelect } from "../../components/ui/AppSelect";
 
 const TRAIT_LABELS: Record<string, string> = {
     "1": "Very low", "2": "Low", "3": "Moderate", "4": "High", "5": "Very high",
@@ -72,7 +73,7 @@ export function MyProfilePage() {
     }
 
     const departmentErr = latinFieldError("Department", department);
-    const cityErr = latinFieldError("City", city);
+    const cityErr = cityError(city);
     const phoneErr = phoneError(phoneNumber);
 
     const saveValid =
@@ -241,52 +242,56 @@ export function MyProfilePage() {
                         <form onSubmit={onSave} style={{ display: "grid", gap: 12 }}>
                             <h2 className="profile-section-title">Edit Profile</h2>
 
-                            <label>
-                                Institution
-                                <select value={institution} onChange={(e) => setInstitution(e.target.value)}>
-                                    <option value="">Select institution</option>
-                                    {INSTITUTION_OPTIONS.map((opt) => (
-                                        <option key={opt} value={opt}>{opt}</option>
-                                    ))}
-                                </select>
-                            </label>
+                            <AppSelect
+                                label="Institution"
+                                value={institution}
+                                options={INSTITUTION_OPTIONS}
+                                onChange={setInstitution}
+                                placeholder="Select institution"
+                            />
 
-                            <label>
-                                Department
-                                <input value={department} onChange={(e) => setDepartment(e.target.value)} />
-                            </label>
+                            <AppSelect
+                                label="Department"
+                                value={department}
+                                options={DEPARTMENT_OPTIONS}
+                                onChange={setDepartment}
+                                placeholder="Select department"
+                            />
                             {departmentErr && <div className="profile-hint">{departmentErr}</div>}
 
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                                <label>
-                                    Year of study
-                                    <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)}>
-                                        <option value="">Select</option>
-                                        {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => (
-                                            <option key={y} value={String(y)}>{y}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label>
-                                    Degree
-                                    <select value={degreeType} onChange={(e) => setDegreeType(e.target.value)}>
-                                        <option value="">Select</option>
-                                        {DEGREE_OPTIONS.map((opt) => (
-                                            <option key={opt} value={opt}>{opt}</option>
-                                        ))}
-                                    </select>
-                                </label>
+                                <AppSelect
+                                    label="Year of study"
+                                    value={yearOfStudy}
+                                    options={[1, 2, 3, 4, 5, 6, 7, 8].map((y) => String(y))}
+                                    onChange={setYearOfStudy}
+                                    placeholder="Select"
+                                />
+                                <AppSelect
+                                    label="Degree"
+                                    value={degreeType}
+                                    options={DEGREE_OPTIONS}
+                                    onChange={setDegreeType}
+                                    placeholder="Select"
+                                />
                             </div>
 
                             <label>
                                 City
-                                <input value={city} onChange={(e) => setCity(e.target.value)} />
+                                <input
+                                    className="app-form-control"
+                                    value={city}
+                                    onChange={(e) => setCity(e.target.value)}
+                                    placeholder="Jerusalem / ירושלים"
+                                    maxLength={100}
+                                />
                             </label>
                             {cityErr && <div className="profile-hint">{cityErr}</div>}
 
                             <label>
                                 Phone number
                                 <input
+                                    className="app-form-control"
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value)}
                                     placeholder="0541234567"

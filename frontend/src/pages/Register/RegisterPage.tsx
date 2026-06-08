@@ -4,8 +4,9 @@ import { useNavigate, Link } from "react-router-dom";
 import { upsertProfile } from "../../api/profiles.api";
 import { authLogin, authRegister } from "../../api/auth.api";
 import { setRefreshToken, setToken, setUserId } from "../../utils/storage";
-import { nameError, emailError, latinFieldError, phoneError } from "../../utils/validators";
-import { DEGREE_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
+import { nameError, emailError, latinFieldError, cityError, phoneError } from "../../utils/validators";
+import { DEGREE_OPTIONS, DEPARTMENT_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
+import { AppSelect } from "../../components/ui/AppSelect";
 
 export function RegisterPage() {
   const nav = useNavigate();
@@ -32,7 +33,7 @@ export function RegisterPage() {
   const nameErr = nameError(fullName);
   const emailErr = emailError(email);
   const departmentErr = latinFieldError("Department", department);
-  const cityErr = latinFieldError("City", city);
+  const cityErr = cityError(city);
   const phoneErr = phoneError(phoneNumber);
 
   const step1Valid =
@@ -115,6 +116,7 @@ export function RegisterPage() {
               <label>
                 Full name
                 <input
+                  className="app-form-control"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
@@ -128,6 +130,7 @@ export function RegisterPage() {
               <label>
                 Email
                 <input
+                  className="app-form-control"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -140,6 +143,7 @@ export function RegisterPage() {
               <label>
                 Password <span style={{ fontWeight: 400, fontSize: 12 }}>(min 6 characters)</span>
                 <input
+                  className="app-form-control"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -150,6 +154,7 @@ export function RegisterPage() {
               <label>
                 Confirm password
                 <input
+                  className="app-form-control"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -180,50 +185,49 @@ export function RegisterPage() {
             <p className="register-subtitle">Step 2 of 2 — helps us find your best matches</p>
 
             <form onSubmit={onSubmit} style={{ display: "grid", gap: 10 }}>
-              <label>
-                Institution
-                <select value={institution} onChange={(e) => setInstitution(e.target.value)}>
-                  <option value="">Select institution</option>
-                  {INSTITUTION_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              </label>
+              <AppSelect
+                label="Institution"
+                value={institution}
+                options={INSTITUTION_OPTIONS}
+                onChange={setInstitution}
+                placeholder="Select institution"
+              />
 
-              <label>
-                Department
-                <input value={department} onChange={(e) => setDepartment(e.target.value)} />
-              </label>
+              <AppSelect
+                label="Department"
+                value={department}
+                options={DEPARTMENT_OPTIONS}
+                onChange={setDepartment}
+                placeholder="Select department"
+              />
               {departmentErr && <div className="register-hint">{departmentErr}</div>}
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <label>
-                  Year of study
-                  <select value={yearOfStudy} onChange={(e) => setYearOfStudy(e.target.value)}>
-                    <option value="">Select</option>
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => (
-                      <option key={y} value={String(y)}>{y}</option>
-                    ))}
-                  </select>
-                </label>
+                <AppSelect
+                  label="Year of study"
+                  value={yearOfStudy}
+                  options={[1, 2, 3, 4, 5, 6, 7, 8].map((y) => String(y))}
+                  onChange={setYearOfStudy}
+                  placeholder="Select"
+                />
 
-                <label>
-                  Degree
-                  <select value={degreeType} onChange={(e) => setDegreeType(e.target.value)}>
-                    <option value="">Select</option>
-                    {DEGREE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>{opt}</option>
-                    ))}
-                  </select>
-                </label>
+                <AppSelect
+                  label="Degree"
+                  value={degreeType}
+                  options={DEGREE_OPTIONS}
+                  onChange={setDegreeType}
+                  placeholder="Select"
+                />
               </div>
 
               <label>
                 City
                 <input
+                  className="app-form-control"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="Jerusalem"
+                  placeholder="Jerusalem / ירושלים"
+                  maxLength={100}
                 />
               </label>
               {cityErr && <div className="register-hint">{cityErr}</div>}
@@ -232,6 +236,7 @@ export function RegisterPage() {
                 Phone number{" "}
                 <span style={{ fontWeight: 400, fontSize: 12 }}>(optional — used for WhatsApp coordination)</span>
                 <input
+                  className="app-form-control"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="0541234567"
