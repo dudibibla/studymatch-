@@ -13,6 +13,9 @@ class StudentProfile(models.Model):
     phone_number = models.CharField(max_length=32, blank=True, null=True)
     city = models.CharField(max_length=100, blank=True, default="")
 
+    avatar = models.ImageField(upload_to="avatars/original/", blank=True, null=True)
+    avatar_illustrated = models.ImageField(upload_to="avatars/illustrated/", blank=True, null=True)
+
     cognitive_style = models.FloatField(blank=True, null=True)
     communication_style = models.FloatField(blank=True, null=True)
     social_style = models.FloatField(blank=True, null=True)

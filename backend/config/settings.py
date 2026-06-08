@@ -96,7 +96,7 @@ else:
             "USER": "smuser",
             "PASSWORD": "smpass123",
             "HOST": "localhost",
-            "PORT": "5433",
+            "PORT": "5432",
         }
     }
 
@@ -148,6 +148,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 APPEND_SLASH = False
 

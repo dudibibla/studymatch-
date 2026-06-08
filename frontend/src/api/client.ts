@@ -63,6 +63,25 @@ async function tryRefreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+export async function apiMultipart<T>(path: string, body: FormData): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, { method: "POST", headers, body });
+
+  if (!res.ok) {
+    const raw = await res.text().catch(() => "");
+    let parsed: any = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
+    const detail = parsed?.detail ?? raw;
+    const msg = typeof detail === "string" ? detail : `HTTP ${res.status}`;
+    throw new ApiError(res.status, msg, detail);
+  }
+
+  return (await res.json()) as T;
+}
+
 export async function api<T>(path: string, init?: ApiInit): Promise<T> {
   const token = getToken();
 

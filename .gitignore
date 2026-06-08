@@ -1,6 +1,7 @@
 # Python venv
 .venv/
 backend/.venv/
+backend/venv/
 env/
 
 # Python cache

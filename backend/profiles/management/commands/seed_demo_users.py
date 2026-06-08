@@ -14,32 +14,32 @@ from matching.models import MatchRequest, MatchSession
 from profiles.models import StudentProfile
 
 INSTITUTIONS = [
-    "אוניברסיטת תל אביב",
-    "אוניברסיטת בר-אילן",
-    "הטכניון — מכון טכנולוגי לישראל",
-    "האוניברסיטה העברית בירושלים",
-    "אוניברסיטת חיפה",
-    "אוניברסיטת בן-גוריון בנגב",
+    "Tel Aviv University",
+    "Bar-Ilan University",
+    "Technion - Israel Institute of Technology",
+    "Hebrew University of Jerusalem",
+    "University of Haifa",
+    "Ben-Gurion University of the Negev",
 ]
 
 DEPARTMENTS = [
-    "מדעי המחשב",
-    "הנדסת תוכנה",
-    "ניהול עסקים",
-    "משפטים",
-    "פסיכולוגיה",
-    "כלכלה",
-    "ביולוגיה",
-    "מתמטיקה ופיזיקה",
+    "Computer Science",
+    "Software Engineering",
+    "Business Administration",
+    "Law",
+    "Psychology",
+    "Economics",
+    "Biology",
+    "Mathematics and Physics",
 ]
 
 CITIES = [
-    "תל אביב", "ירושלים", "חיפה", "באר שבע",
-    "רמת גן", "פתח תקווה", "הרצליה", "ראשון לציון",
+    "Tel Aviv", "Jerusalem", "Haifa", "Beer Sheva",
+    "Ramat Gan", "Petah Tikva", "Herzliya", "Rishon LeZion",
 ]
 
 YEARS   = ["1", "2", "3", "4"]
-DEGREES = ["תואר ראשון", "תואר שני"]
+DEGREES = ["Bachelor's", "Master's"]
 GENDERS = ["male", "female"]
 
 EMAIL_DOMAINS = [
@@ -56,14 +56,14 @@ ARCHETYPES = [
 ]
 
 COURSES = [
-    "אלגוריתמים", "בסיסי נתונים", "מבנה נתונים",
-    "תכנות מונחה עצמים", "סטטיסטיקה", "אלגברה לינארית",
-    "מערכות הפעלה", "למידת מכונה", "רשתות מחשבים",
+    "Algorithms", "Databases", "Data Structures",
+    "Object-Oriented Programming", "Statistics", "Linear Algebra",
+    "Operating Systems", "Machine Learning", "Computer Networks",
 ]
 
 TOPICS = [
-    "הכנה לבחינה", "פרויקט קורס", "שיעורי בית",
-    "חזרה על חומר", "הסבר תרגיל", "עבודה משותפת",
+    "Exam Preparation", "Course Project", "Homework",
+    "Review Session", "Exercise Walkthrough", "Collaborative Work",
 ]
 
 CSV_PATH = (
@@ -72,25 +72,11 @@ CSV_PATH = (
 
 _SEED_MARKER = "_seed"
 
-_HEB_MAP = {
-    'א': 'a',  'ב': 'b',  'ג': 'g',  'ד': 'd',  'ה': 'h',  'ו': 'v',
-    'ז': 'z',  'ח': 'ch', 'ט': 't',  'י': 'y',  'כ': 'k',  'ל': 'l',
-    'מ': 'm',  'נ': 'n',  'ס': 's',  'ע': 'a',  'פ': 'p',  'צ': 'tz',
-    'ק': 'k',  'ר': 'r',  'ש': 'sh', 'ת': 't',
-    'ך': 'k',  'ם': 'm',  'ן': 'n',  'ף': 'p',  'ץ': 'tz',
-}
-
-
 def _to_latin(name: str) -> str:
-    out = ''
-    for c in name:
-        if c == ' ':
-            out += '.'
-        elif c in _HEB_MAP:
-            out += _HEB_MAP[c]
-        elif c.isascii() and c.isalpha():
-            out += c.lower()
-    return out or 'user'
+    return ''.join(
+        '.' if c == ' ' else c.lower()
+        for c in name if c == ' ' or (c.isascii() and c.isalpha())
+    ) or 'user'
 
 
 def _phone(rng: random.Random) -> str:
