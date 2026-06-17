@@ -9,13 +9,14 @@
 }
 
 .acm-modal {
-    background: var(--color-surface, #1e1e2e);
+    background: var(--paper, #fff8e9);
+    color: var(--ink, #2d2118);
     border-radius: 16px;
     width: min(480px, 96vw);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--panel-shadow, 0 25px 70px rgba(92, 64, 35, 0.16));
 }
 
 .acm-header {
@@ -25,7 +26,7 @@
     padding: 16px 20px;
     font-weight: 600;
     font-size: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--line, rgba(45, 33, 24, 0.28));
 }
 
 .acm-close {
@@ -78,7 +79,7 @@
 
 .acm-zoom-slider {
     flex: 1;
-    accent-color: var(--color-primary, #7c3aed);
+    accent-color: var(--brand, #c46a2d);
     cursor: pointer;
 }
 
@@ -103,9 +104,15 @@
     border-radius: 8px;
     font-size: 0.9rem;
     cursor: pointer;
-    opacity: 0.75;
+    background: transparent;
+    color: var(--ink, #2d2118);
+    border: 1.5px solid var(--line, rgba(45, 33, 24, 0.28));
+    box-shadow: none;
 }
-.acm-change-btn:hover { opacity: 1; }
+.acm-change-btn:hover:not(:disabled) {
+    background: var(--paper-2, #fff1d6);
+    border-color: var(--brand, #c46a2d);
+}
 
 .acm-confirm-btn {
     padding: 8px 22px;
@@ -113,9 +120,12 @@
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    background: var(--color-primary, #7c3aed);
-    color: #fff;
+    background: var(--brand, #c46a2d);
+    color: var(--paper, #fff8e9);
     border: none;
+}
+.acm-confirm-btn:hover:not(:disabled) {
+    background: var(--brand-soft, #d88a4b);
 }
 .acm-confirm-btn:disabled {
     opacity: 0.5;
