@@ -19,13 +19,9 @@ type MatchCardProps = {
     onReject?: () => void;
 };
 
-const RING_RADIUS = 29;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
 export function MatchCard({user, disabled = false, onAction, onReject}: MatchCardProps) {
     const rawScore = user.final_score ?? user.ml_score ?? user.score ?? 0;
     const percent = Math.max(0, Math.min(100, Math.round(rawScore * 100)));
-    const ringOffset = RING_CIRCUMFERENCE * (1 - percent / 100);
     const avatarSrc = user.avatar_illustrated_url ?? user.avatar_url ?? null;
 
     return (
@@ -37,16 +33,22 @@ export function MatchCard({user, disabled = false, onAction, onReject}: MatchCar
                     aria-label={`Compatibility score: ${percent}%`}
                     role="img"
                 >
-                    <svg className={styles.scoreRing} viewBox="0 0 64 64" aria-hidden="true">
-                        <circle
+                    <svg
+                        className={styles.scoreRing}
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <rect
                             className={styles.scoreProgress}
-                            cx="32"
-                            cy="32"
-                            r={RING_RADIUS}
-                            style={{
-                                strokeDasharray: RING_CIRCUMFERENCE,
-                                strokeDashoffset: ringOffset,
-                            }}
+                            x="2"
+                            y="2"
+                            width="96"
+                            height="96"
+                            rx="34"
+                            ry="34"
+                            pathLength={100}
+                            style={{strokeDashoffset: 100 - percent}}
                         />
                     </svg>
                     <span className={styles.scoreValue}>{percent}%</span>
