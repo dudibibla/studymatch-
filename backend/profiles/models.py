@@ -13,9 +13,6 @@ class StudentProfile(models.Model):
     phone_number = models.CharField(max_length=32, blank=True, null=True)
     city = models.CharField(max_length=100, blank=True, default="")
 
-    avatar = models.ImageField(upload_to="avatars/original/", blank=True, null=True)
-    avatar_illustrated = models.ImageField(upload_to="avatars/illustrated/", blank=True, null=True)
-
     cognitive_style = models.FloatField(blank=True, null=True)
     communication_style = models.FloatField(blank=True, null=True)
     social_style = models.FloatField(blank=True, null=True)
@@ -23,6 +20,26 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return f"Profile of {self.user.username}"
+
+
+class AvatarImage(models.Model):
+    profile = models.OneToOneField(StudentProfile, on_delete=models.CASCADE, related_name="avatar_image")
+    content_type = models.CharField(max_length=32, default="image/jpeg")
+    # full original — kept so user can re-crop without re-uploading
+    original = models.BinaryField()
+    # square-cropped + resized version served everywhere (~512px)
+    display = models.BinaryField()
+    # cartoon/illustrated version
+    illustrated = models.BinaryField(blank=True, null=True)
+    # crop box used to produce display/illustrated (fractions 0–1)
+    crop_x = models.FloatField(default=0)
+    crop_y = models.FloatField(default=0)
+    crop_w = models.FloatField(default=1)
+    crop_h = models.FloatField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Avatar of {self.profile.user.username}"
 
 
 class StudentAnswer(models.Model):

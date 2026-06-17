@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import StudentProfile
+from .models import AvatarImage, StudentProfile
 
 
 class StudentProfileSerializer(serializers.ModelSerializer):
@@ -8,6 +8,11 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField()
     avatar_url = serializers.SerializerMethodField()
     avatar_illustrated_url = serializers.SerializerMethodField()
+    has_avatar = serializers.SerializerMethodField()
+    crop_x = serializers.SerializerMethodField()
+    crop_y = serializers.SerializerMethodField()
+    crop_w = serializers.SerializerMethodField()
+    crop_h = serializers.SerializerMethodField()
 
     class Meta:
         model = StudentProfile
@@ -28,6 +33,11 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "user",
             "avatar_url",
             "avatar_illustrated_url",
+            "has_avatar",
+            "crop_x",
+            "crop_y",
+            "crop_w",
+            "crop_h",
         ]
 
     def get_user(self, obj):
@@ -37,19 +47,52 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             "email": obj.user.email,
         }
 
-    def _abs_url(self, field_file):
-        if not field_file:
+    def _get_avatar(self, obj) -> AvatarImage | None:
+        try:
+            return obj.avatar_image
+        except AvatarImage.DoesNotExist:
             return None
+
+    def _avatar_base_url(self, obj) -> str | None:
         request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(field_file.url)
-        return field_file.url
+        if request is None:
+            return None
+        return request.build_absolute_uri(f"/profiles/avatar/{obj.id}")
+
+    def get_has_avatar(self, obj):
+        return self._get_avatar(obj) is not None
 
     def get_avatar_url(self, obj):
-        return self._abs_url(obj.avatar)
+        ai = self._get_avatar(obj)
+        if not ai:
+            return None
+        base = self._avatar_base_url(obj)
+        ts = int(ai.updated_at.timestamp())
+        return f"{base}/display?v={ts}"
 
     def get_avatar_illustrated_url(self, obj):
-        return self._abs_url(obj.avatar_illustrated)
+        ai = self._get_avatar(obj)
+        if not ai or not ai.illustrated:
+            return None
+        base = self._avatar_base_url(obj)
+        ts = int(ai.updated_at.timestamp())
+        return f"{base}/illustrated?v={ts}"
+
+    def get_crop_x(self, obj):
+        ai = self._get_avatar(obj)
+        return ai.crop_x if ai else 0.0
+
+    def get_crop_y(self, obj):
+        ai = self._get_avatar(obj)
+        return ai.crop_y if ai else 0.0
+
+    def get_crop_w(self, obj):
+        ai = self._get_avatar(obj)
+        return ai.crop_w if ai else 1.0
+
+    def get_crop_h(self, obj):
+        ai = self._get_avatar(obj)
+        return ai.crop_h if ai else 1.0
 
 
 class StudentAnswersSubmitSerializer(serializers.Serializer):
