@@ -202,20 +202,32 @@ def get_suggestions(request):
         )
         traits_sim = max(0.0, 1.0 - (trait_diff / 12.0))
 
+        # Categorical signals use partial credit instead of a hard 0 on a
+        # mismatch: a different city/institution still leaves a meaningful base,
+        # so a strong study-style match is not crushed by geography alone.
         my_city = _norm_city(me.city)
         candidate_city = _norm_city(profile.city)
-        candidate_city_missing = not candidate_city
-        city_missing = not my_city or candidate_city_missing
-        city_sim = 0.3 if city_missing else (1.0 if my_city == candidate_city else 0.0)
+        city_missing = not my_city or not candidate_city
+        if city_missing:
+            city_sim = 0.5
+        else:
+            city_sim = 1.0 if my_city == candidate_city else 0.4
 
         my_institution = _norm_text(me.institution)
         candidate_institution = _norm_text(profile.institution)
-        institution_missing = not candidate_institution
-        inst_sim = 1.0 if my_institution and my_institution == candidate_institution else 0.0
+        institution_missing = not my_institution or not candidate_institution
+        if institution_missing:
+            inst_sim = 0.5
+        else:
+            inst_sim = 1.0 if my_institution == candidate_institution else 0.35
 
         my_department = _norm_text(me.department)
         candidate_department = _norm_text(profile.department)
-        dept_sim = 1.0 if my_department and my_department == candidate_department else 0.0
+        department_missing = not my_department or not candidate_department
+        if department_missing:
+            dept_sim = 0.5
+        else:
+            dept_sim = 1.0 if my_department == candidate_department else 0.4
 
         year_sim = _year_similarity(me.year_of_study, profile.year_of_study)
 
@@ -223,23 +235,16 @@ def get_suggestions(request):
         candidate_degree = _norm_text(profile.degree_type)
         degree_sim = 1.0 if my_degree and my_degree == candidate_degree else 0.0
 
+        # Balanced weighting: study style leads, but city and institution keep a
+        # real say so co-located matches still rank highest.
         final_score = (
-            traits_sim * 0.35
-            + city_sim * 0.25
-            + inst_sim * 0.20
-            + dept_sim * 0.10
-            + year_sim * 0.07
+            traits_sim * 0.45
+            + city_sim * 0.22
+            + inst_sim * 0.18
+            + dept_sim * 0.08
+            + year_sim * 0.04
             + degree_sim * 0.03
         )
-
-        if not city_missing and city_sim == 0.0:
-            final_score = min(final_score, 0.85)
-            if inst_sim == 0.0:
-                final_score = min(final_score, 0.75)
-        if inst_sim == 0.0 and dept_sim == 0.0:
-            final_score = min(final_score, 0.80)
-        if candidate_city_missing and institution_missing:
-            final_score = min(final_score, 0.70)
 
         reasons = []
         if traits_sim >= 0.75:
