@@ -13,29 +13,26 @@ from django.core.management.base import BaseCommand
 from matching.models import MatchRequest, MatchSession
 from profiles.models import StudentProfile
 
-INSTITUTIONS = [
-    "Tel Aviv University",
-    "Bar-Ilan University",
-    "Technion - Israel Institute of Technology",
-    "Hebrew University of Jerusalem",
-    "University of Haifa",
-    "Ben-Gurion University of the Negev",
-]
-
-DEPARTMENTS = [
-    "Computer Science",
-    "Software Engineering",
-    "Business Administration",
-    "Law",
-    "Psychology",
-    "Economics",
-    "Biology",
-    "Mathematics and Physics",
-]
-
-CITIES = [
-    "Tel Aviv", "Jerusalem", "Haifa", "Beer Sheva",
-    "Ramat Gan", "Petah Tikva", "Herzliya", "Rishon LeZion",
+# Users are grouped into a handful of "campuses" (a fixed institution + city +
+# its departments) instead of being scattered fully at random. This mirrors a
+# real deployment where many students share a campus, so genuinely strong
+# matches (same institution, same city, similar study style) reach 90-95%.
+CAMPUSES = [
+    {
+        "institution": "Tel Aviv University",
+        "city": "Tel Aviv",
+        "departments": ["Computer Science", "Software Engineering"],
+    },
+    {
+        "institution": "Ben-Gurion University of the Negev",
+        "city": "Beer Sheva",
+        "departments": ["Computer Science", "Software Engineering"],
+    },
+    {
+        "institution": "Technion - Israel Institute of Technology",
+        "city": "Haifa",
+        "departments": ["Computer Science", "Mathematics and Physics"],
+    },
 ]
 
 YEARS   = ["1", "2", "3", "4"]
@@ -132,6 +129,7 @@ class Command(BaseCommand):
                 created_count += 1
 
             archetype = ARCHETYPES[sum(ord(c) for c in name) % len(ARCHETYPES)]
+            campus = rng.choice(CAMPUSES)
 
             def _style(center, spread):
                 return round(min(4.9, max(1.1, rng.gauss(center, spread))), 2)
@@ -139,10 +137,10 @@ class Command(BaseCommand):
             StudentProfile.objects.get_or_create(
                 user=user,
                 defaults={
-                    "institution":         rng.choice(INSTITUTIONS),
-                    "department":          rng.choice(DEPARTMENTS),
+                    "institution":         campus["institution"],
+                    "department":          rng.choice(campus["departments"]),
                     "year_of_study":       rng.choice(YEARS),
-                    "city":                rng.choice(CITIES),
+                    "city":                campus["city"],
                     "degree_type":         rng.choice(DEGREES),
                     "gender":              rng.choice(GENDERS),
                     "phone_number":        _phone(rng),
