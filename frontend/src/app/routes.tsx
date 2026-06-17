@@ -8,6 +8,7 @@ import { MatchesPage } from "../pages/Matches/MatchesPage";
 import { StatusPage } from "../pages/Status/StatusPage";
 import { LoginPage } from "../pages/Login/LoginPage";
 import { ChatPage } from "../pages/Chat/ChatPage";
+import { ProtectedRoute } from "./ProtectedRoute";
 
 
 
@@ -18,10 +19,10 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <LandingPage /> },
       { path: "register", element: <RegisterPage /> },
-      { path: "me", element: <MyProfilePage /> },
-      { path: "questionnaire", element: <QuestionnairePage /> },
-      { path: "matches", element: <MatchesPage /> },
-      { path: "status", element: <StatusPage /> },
+      { path: "me", element: <ProtectedRoute><MyProfilePage /></ProtectedRoute> },
+      { path: "questionnaire", element: <ProtectedRoute><QuestionnairePage /></ProtectedRoute> },
+      { path: "matches", element: <ProtectedRoute><MatchesPage /></ProtectedRoute> },
+      { path: "status", element: <ProtectedRoute><StatusPage /></ProtectedRoute> },
       { path: "login", element: <LoginPage /> },
       { path: "chat", element: <ChatPage /> },
     ],

@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import "./MatchesPage.css";
 import {useNavigate} from "react-router-dom";
 
@@ -40,6 +40,12 @@ export function MatchesPage() {
     const [sending, setSending] = useState(false);
     const [sentTo, setSentTo] = useState<Record<number, "pending">>({});
     const [toast, setToast] = useState<string | null>(null);
+
+    // Deferred dismissal: removing a card waits a few seconds before hitting the
+    // server, so the user can Undo a mis-tap (Tinder-style).
+    const [undo, setUndo] = useState<{ candidate: Candidate; index: number } | null>(null);
+    const undoTimerRef = useRef<number | null>(null);
+    const undoRef = useRef<{ candidate: Candidate; index: number } | null>(null);
 
     const token = getToken();
 
@@ -149,6 +155,68 @@ export function MatchesPage() {
         }
     }
 
+    function commitDismiss(userId: number) {
+        dismissSuggestion(userId).catch(() => {});
+    }
+
+    function flushPendingDismiss() {
+        if (undoTimerRef.current != null) {
+            window.clearTimeout(undoTimerRef.current);
+            undoTimerRef.current = null;
+        }
+        if (undoRef.current) {
+            commitDismiss(undoRef.current.candidate.user_id);
+            undoRef.current = null;
+        }
+    }
+
+    function onReject(c: Candidate) {
+        // Any previously dismissed card that's still "undoable" is now committed.
+        flushPendingDismiss();
+
+        const index = candidates.findIndex((x) => x.user_id === c.user_id);
+        setCandidates((prev) => prev.filter((x) => x.user_id !== c.user_id));
+
+        const entry = { candidate: c, index: index < 0 ? candidates.length : index };
+        undoRef.current = entry;
+        setUndo(entry);
+
+        undoTimerRef.current = window.setTimeout(() => {
+            commitDismiss(c.user_id);
+            undoRef.current = null;
+            undoTimerRef.current = null;
+            setUndo(null);
+        }, 5000);
+    }
+
+    function onUndo() {
+        if (undoTimerRef.current != null) {
+            window.clearTimeout(undoTimerRef.current);
+            undoTimerRef.current = null;
+        }
+        const entry = undoRef.current;
+        undoRef.current = null;
+        setUndo(null);
+        if (!entry) return;
+        setCandidates((prev) => {
+            const next = [...prev];
+            next.splice(Math.min(entry.index, next.length), 0, entry.candidate);
+            return next;
+        });
+    }
+
+    // Commit any pending dismissal if the user navigates away before it expires.
+    useEffect(() => {
+        return () => {
+            if (undoTimerRef.current != null) {
+                window.clearTimeout(undoTimerRef.current);
+            }
+            if (undoRef.current) {
+                dismissSuggestion(undoRef.current.candidate.user_id).catch(() => {});
+            }
+        };
+    }, []);
+
     if (!token) {
         return (
             <div>
@@ -211,10 +279,7 @@ export function MatchesPage() {
                                 onAction={() => {
                                     if (!already) openModal(c);
                                 }}
-                                onReject={() => {
-                                    setCandidates((prev) => prev.filter((x) => x.user_id !== c.user_id));
-                                    dismissSuggestion(c.user_id).catch(() => {});
-                                }}
+                                onReject={() => onReject(c)}
                             />
                         );
                     })}
@@ -223,11 +288,20 @@ export function MatchesPage() {
 
             {toast && <div className="matches-toast">{toast}</div>}
 
+            {undo && (
+                <div className="matches-toast matches-toast--undo">
+                    <span>Removed {undo.candidate.full_name ?? "candidate"}</span>
+                    <button type="button" className="matches-undo-btn" onClick={onUndo}>
+                        Undo
+                    </button>
+                </div>
+            )}
+
             <Modal open={open} title="Send match request" onClose={() => setOpen(false)}>
                 {!selected ? null : (
                     <div style={{display: "grid", gap: 10}}>
                         <div style={{fontWeight: 700}}>
-                            Candidate #{selected.user_id}
+                            {selected.full_name ?? `User #${selected.user_id}`}
                             {titleLine ? (
                                 <div style={{fontWeight: 400, opacity: 0.75}}>{titleLine}</div>
                             ) : null}

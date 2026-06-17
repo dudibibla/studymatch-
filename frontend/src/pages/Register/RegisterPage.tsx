@@ -14,6 +14,9 @@ export function RegisterPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Once the account exists and we're logged in, a later profile-save failure
+  // must NOT recreate the account — only the profile step is retried.
+  const [accountReady, setAccountReady] = useState(false);
 
   // Step 1
   const [fullName, setFullName] = useState("");
@@ -67,20 +70,33 @@ export function RegisterPage() {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedName = fullName.trim();
 
+    setLoading(true);
+
+    // Phase 1 — create account + log in. Skipped on retry so we never
+    // re-register an email that already exists.
+    if (!accountReady) {
+      try {
+        await authRegister({
+          email: trimmedEmail,
+          full_name: trimmedName,
+          password,
+        });
+
+        const loginRes = await authLogin({ email: trimmedEmail, password });
+        setToken(loginRes.access_token);
+        setRefreshToken(loginRes.refresh_token);
+        setUserId(loginRes.user.id);
+        setAccountReady(true);
+      } catch (e: any) {
+        setErr(e?.message ?? "Registration failed");
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Phase 2 — save the study profile. Retryable on its own; the account
+    // already exists at this point, so we surface an honest, actionable error.
     try {
-      setLoading(true);
-
-      await authRegister({
-        email: trimmedEmail,
-        full_name: trimmedName,
-        password,
-      });
-
-      const loginRes = await authLogin({ email: trimmedEmail, password });
-      setToken(loginRes.access_token);
-      setRefreshToken(loginRes.refresh_token);
-      setUserId(loginRes.user.id);
-
       await upsertProfile({
         institution: institution.trim(),
         city: city.trim(),
@@ -92,7 +108,10 @@ export function RegisterPage() {
 
       nav("/questionnaire");
     } catch (e: any) {
-      setErr(e?.message ?? "Registration failed");
+      setErr(
+        (e?.message ?? "Couldn't save your study profile.") +
+          " Your account was created — please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -258,7 +277,9 @@ export function RegisterPage() {
                 </button>
 
                 <button type="submit" disabled={!step2Valid || loading} style={{ flex: 1 }}>
-                  {loading ? "Creating account..." : "Finish & find matches"}
+                  {loading
+                    ? (accountReady ? "Saving profile..." : "Creating account...")
+                    : (accountReady ? "Retry & continue" : "Finish & find matches")}
                 </button>
               </div>
             </form>
