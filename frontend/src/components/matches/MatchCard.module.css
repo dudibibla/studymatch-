@@ -107,10 +107,13 @@
   transform: scale(1.07);
 }
 
-/* progress ring traces just outside the pill outline */
+/* progress ring traces the pill outline (matched aspect ratio = no distortion) */
 .scoreRing {
   position: absolute;
-  inset: calc(-4px * var(--card-scale));
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
 
   overflow: visible;
 
@@ -126,17 +129,17 @@
 
   stroke-dasharray: 100;
 
-  vector-effect: non-scaling-stroke;
-
   transition: stroke-dashoffset 0.5s ease;
 }
 
 .scoreValue {
-  padding:
-    calc(8px * var(--card-scale))
-    calc(13px * var(--card-scale));
+  display: grid;
+  place-items: center;
 
-  border-radius: calc(18px * var(--card-scale));
+  width: calc(74px * var(--card-scale));
+  height: calc(46px * var(--card-scale));
+
+  border-radius: calc(15px * var(--card-scale));
 
   background: #fff8e9;
 
