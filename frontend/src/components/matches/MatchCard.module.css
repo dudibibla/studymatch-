@@ -89,16 +89,12 @@
 .scoreBadge {
   position: absolute;
 
-  top: calc(14px * var(--card-scale));
-  left: calc(14px * var(--card-scale));
+  top: calc(15px * var(--card-scale));
+  left: calc(15px * var(--card-scale));
 
   z-index: 4;
 
-  display: grid;
-  place-items: center;
-
-  width: calc(64px * var(--card-scale));
-  height: calc(64px * var(--card-scale));
+  display: inline-grid;
 
   font-family: "Heebo", sans-serif;
 
@@ -111,15 +107,12 @@
   transform: scale(1.07);
 }
 
+/* progress ring traces just outside the pill outline */
 .scoreRing {
   position: absolute;
-  inset: 0;
+  inset: calc(-4px * var(--card-scale));
 
-  width: 100%;
-  height: 100%;
-
-  /* start the arc at the top (12 o'clock) */
-  transform: rotate(-90deg);
+  overflow: visible;
 
   pointer-events: none;
 }
@@ -128,27 +121,31 @@
   fill: none;
 
   stroke: #f27645;
-  stroke-width: 5;
+  stroke-width: 3px;
   stroke-linecap: round;
+
+  stroke-dasharray: 100;
+
+  vector-effect: non-scaling-stroke;
 
   transition: stroke-dashoffset 0.5s ease;
 }
 
 .scoreValue {
-  display: grid;
-  place-items: center;
+  padding:
+    calc(8px * var(--card-scale))
+    calc(13px * var(--card-scale));
 
-  width: calc(48px * var(--card-scale));
-  height: calc(48px * var(--card-scale));
-
-  border-radius: 50%;
+  border-radius: calc(18px * var(--card-scale));
 
   background: #fff8e9;
 
   color: #f27645;
 
-  font-size: calc(18px * var(--card-scale));
+  font-size: calc(23px * var(--card-scale));
   font-weight: 700;
+
+  text-align: center;
 
   border: 2px solid rgba(45, 33, 24, 0.22);
 
