@@ -35,18 +35,18 @@ export function MatchCard({user, disabled = false, onAction, onReject}: MatchCar
                 >
                     <svg
                         className={styles.scoreRing}
-                        viewBox="0 0 100 100"
+                        viewBox="0 0 74 46"
                         preserveAspectRatio="none"
                         aria-hidden="true"
                     >
                         <rect
                             className={styles.scoreProgress}
-                            x="2"
-                            y="2"
-                            width="96"
-                            height="96"
-                            rx="34"
-                            ry="34"
+                            x="1.5"
+                            y="1.5"
+                            width="71"
+                            height="43"
+                            rx="15"
+                            ry="15"
                             pathLength={100}
                             style={{strokeDashoffset: 100 - percent}}
                         />
