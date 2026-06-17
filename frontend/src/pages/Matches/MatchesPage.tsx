@@ -20,6 +20,8 @@ type Candidate = {
     score?: number;
     ml_score?: number;
     final_score?: number;
+    avatar_url?: string | null;
+    avatar_illustrated_url?: string | null;
 };
 
 export function MatchesPage() {

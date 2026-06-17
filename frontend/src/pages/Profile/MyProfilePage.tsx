@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteAvatar, getProfile, uploadAvatar, upsertProfile } from "../../api/profiles.api";
-import type { Profile } from "../../api/profiles.api";
+import type { CropCoords, Profile } from "../../api/profiles.api";
+import { AvatarCropperModal } from "../../components/ui/AvatarCropperModal";
+import { Lightbox } from "../../components/ui/Lightbox";
 import "./MyProfilePage.css";
 import { latinFieldError, cityError, phoneError } from "../../utils/validators";
 import { DEGREE_OPTIONS, DEPARTMENT_OPTIONS, INSTITUTION_OPTIONS } from "../../constants/studyOptions";
@@ -31,9 +33,10 @@ export function MyProfilePage() {
     const [saving, setSaving] = useState(false);
     const [saveErr, setSaveErr] = useState<string | null>(null);
 
+    const [lightboxOpen, setLightboxOpen] = useState(false);
+    const [cropperOpen, setCropperOpen] = useState(false);
     const [avatarUploading, setAvatarUploading] = useState(false);
     const [avatarErr, setAvatarErr] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [institution, setInstitution] = useState("");
     const [city, setCity] = useState("");
@@ -45,18 +48,9 @@ export function MyProfilePage() {
     useEffect(() => {
         let alive = true;
         getProfile()
-            .then((p) => {
-                if (!alive) return;
-                setProfile(p);
-            })
-            .catch((e: any) => {
-                if (!alive) return;
-                setErr(e?.message ?? "Failed to load profile");
-            })
-            .finally(() => {
-                if (!alive) return;
-                setLoading(false);
-            });
+            .then((p) => { if (alive) setProfile(p); })
+            .catch((e: any) => { if (alive) setErr(e?.message ?? "Failed to load profile"); })
+            .finally(() => { if (alive) setLoading(false); });
         return () => { alive = false; };
     }, []);
 
@@ -107,29 +101,26 @@ export function MyProfilePage() {
         }
     }
 
-    async function onAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
-        const file = e.target.files?.[0];
-        if (!file) return;
+    async function handleAvatarConfirm(file: File, crop: CropCoords) {
         setAvatarErr(null);
         setAvatarUploading(true);
         try {
-            const updated = await uploadAvatar(file);
-            setProfile((prev) => prev ? { ...prev, avatar_url: updated.avatar_url, avatar_illustrated_url: updated.avatar_illustrated_url } : prev);
+            const updated = await uploadAvatar(file, crop);
+            setProfile((prev) => prev ? { ...prev, ...updated } : prev);
+            setCropperOpen(false);
         } catch (err: any) {
             setAvatarErr(err?.message ?? "Upload failed");
         } finally {
             setAvatarUploading(false);
-            if (fileInputRef.current) fileInputRef.current.value = "";
         }
     }
 
-    async function onAvatarDelete(e: React.MouseEvent) {
-        e.stopPropagation();
+    async function onAvatarDelete() {
         setAvatarErr(null);
         setAvatarUploading(true);
         try {
             const updated = await deleteAvatar();
-            setProfile((prev) => prev ? { ...prev, avatar_url: updated.avatar_url, avatar_illustrated_url: updated.avatar_illustrated_url } : prev);
+            setProfile((prev) => prev ? { ...prev, ...updated } : prev);
         } catch (err: any) {
             setAvatarErr(err?.message ?? "Remove failed");
         } finally {
@@ -142,48 +133,34 @@ export function MyProfilePage() {
     if (!profile) return <div className="profile-page"><div>No profile found.</div></div>;
 
     const heroSub = [profile.institution, profile.department].filter(Boolean).join(" · ");
+    const displaySrc = profile.avatar_illustrated_url ?? profile.avatar_url ?? null;
 
     return (
         <div className="profile-page">
             <div className="profile-card">
                 {/* Hero */}
                 <div className="profile-hero">
-                    <div className="profile-avatar-wrap" onClick={() => !avatarUploading && fileInputRef.current?.click()} title="Click to change photo">
-                        {profile.avatar_illustrated_url || profile.avatar_url ? (
+                    <div
+                        className={`profile-avatar-wrap${displaySrc && !editing ? " profile-avatar-wrap--clickable" : ""}`}
+                        onClick={() => { if (displaySrc && !editing) setLightboxOpen(true); }}
+                        title={displaySrc && !editing ? "Click to view photo" : undefined}
+                    >
+                        {displaySrc ? (
                             <img
                                 className="profile-avatar profile-avatar--img"
-                                src={profile.avatar_illustrated_url ?? profile.avatar_url ?? ""}
-                                alt="Profile illustration"
+                                src={displaySrc}
+                                alt="Profile"
                             />
                         ) : (
                             <div className="profile-avatar">{getInitials(profile.user?.full_name)}</div>
                         )}
-                        <div className="profile-avatar-overlay">
-                            {avatarUploading ? "..." : "📷"}
-                        </div>
-                        {(profile.avatar_url || profile.avatar_illustrated_url) && !avatarUploading && (
-                            <button
-                                type="button"
-                                className="profile-avatar-remove"
-                                onClick={onAvatarDelete}
-                                title="Remove photo"
-                            >
-                                ✕
-                            </button>
-                        )}
                     </div>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        style={{ display: "none" }}
-                        onChange={onAvatarChange}
-                    />
+
                     <div className="profile-hero-info">
                         <div className="profile-hero-name">{profile.user?.full_name ?? "-"}</div>
                         {heroSub && <div className="profile-hero-sub">{heroSub}</div>}
-                        {avatarErr && <div className="profile-avatar-err">{avatarErr}</div>}
                     </div>
+
                     {!editing && (
                         <button type="button" className="profile-edit-fab" onClick={startEdit}>
                             Edit Profile
@@ -195,7 +172,6 @@ export function MyProfilePage() {
                 <div className="profile-body">
                     {!editing ? (
                         <>
-                            {/* Quick-info chips */}
                             <div className="profile-chips-row">
                                 {profile.degree_type && <span className="profile-chip">{profile.degree_type}</span>}
                                 {profile.year_of_study && <span className="profile-chip">Year {profile.year_of_study}</span>}
@@ -204,7 +180,6 @@ export function MyProfilePage() {
                                 {profile.phone_number && <span className="profile-chip">{profile.phone_number}</span>}
                             </div>
 
-                            {/* Study Type */}
                             <div className="profile-section">
                                 <h2 className="profile-section-title">
                                     Your Study Type
@@ -241,6 +216,44 @@ export function MyProfilePage() {
                     ) : (
                         <form onSubmit={onSave} style={{ display: "grid", gap: 12 }}>
                             <h2 className="profile-section-title">Edit Profile</h2>
+
+                            {/* Avatar edit block inside the form */}
+                            <div className="profile-avatar-edit-block">
+                                <div className="profile-avatar-edit-preview">
+                                    {displaySrc ? (
+                                        <img
+                                            className="profile-avatar profile-avatar--img profile-avatar--sm"
+                                            src={displaySrc}
+                                            alt="Profile"
+                                        />
+                                    ) : (
+                                        <div className="profile-avatar profile-avatar--sm">
+                                            {getInitials(profile.user?.full_name)}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="profile-avatar-edit-actions">
+                                    <button
+                                        type="button"
+                                        className="profile-avatar-change-btn"
+                                        onClick={() => { setAvatarErr(null); setCropperOpen(true); }}
+                                        disabled={avatarUploading}
+                                    >
+                                        {displaySrc ? "Change photo" : "Add photo"}
+                                    </button>
+                                    {profile.has_avatar && (
+                                        <button
+                                            type="button"
+                                            className="profile-avatar-remove-btn"
+                                            onClick={onAvatarDelete}
+                                            disabled={avatarUploading}
+                                        >
+                                            {avatarUploading ? "Removing..." : "Remove photo"}
+                                        </button>
+                                    )}
+                                </div>
+                                {avatarErr && <div className="profile-avatar-err">{avatarErr}</div>}
+                            </div>
 
                             <AppSelect
                                 label="Institution"
@@ -306,7 +319,7 @@ export function MyProfilePage() {
                                 <button
                                     type="button"
                                     className="profile-cancel-btn"
-                                    onClick={() => { setEditing(false); setSaveErr(null); }}
+                                    onClick={() => { setEditing(false); setSaveErr(null); setAvatarErr(null); }}
                                 >
                                     Cancel
                                 </button>
@@ -318,6 +331,23 @@ export function MyProfilePage() {
                     )}
                 </div>
             </div>
+
+            {lightboxOpen && displaySrc && (
+                <Lightbox
+                    src={displaySrc}
+                    alt={profile.user?.full_name ?? "Profile photo"}
+                    onClose={() => setLightboxOpen(false)}
+                />
+            )}
+
+            {cropperOpen && (
+                <AvatarCropperModal
+                    onConfirm={handleAvatarConfirm}
+                    onClose={() => { setCropperOpen(false); setAvatarErr(null); }}
+                    uploading={avatarUploading}
+                    error={avatarErr}
+                />
+            )}
         </div>
     );
 }

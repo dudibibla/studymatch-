@@ -11,6 +11,8 @@ type MatchCardProps = {
         final_score?: number;
         score?: number;
         ml_score?: number;
+        avatar_url?: string | null;
+        avatar_illustrated_url?: string | null;
     };
     disabled?: boolean;
     onAction?: () => void;
@@ -20,6 +22,7 @@ type MatchCardProps = {
 export function MatchCard({user, disabled = false, onAction, onReject}: MatchCardProps) {
     const rawScore = user.final_score ?? user.ml_score ?? user.score ?? 0;
     const percent = Math.max(0, Math.min(100, Math.round(rawScore * 100)));
+    const avatarSrc = user.avatar_illustrated_url ?? user.avatar_url ?? null;
 
     return (
         <article className={`${styles.card} illu-card ${disabled ? styles.disabled : ""}`}>
@@ -32,15 +35,24 @@ export function MatchCard({user, disabled = false, onAction, onReject}: MatchCar
                     {percent}%
                 </div>
 
-                <div className={styles.cartoonFace}>
-                    <div className={styles.hair}/>
-                    <div className={styles.face}>
-                        <span className={styles.eyeLeft}/>
-                        <span className={styles.eyeRight}/>
-                        <span className={styles.smile}/>
+                {avatarSrc ? (
+                    <img
+                        className={styles.cardAvatar}
+                        src={avatarSrc}
+                        alt={user.full_name ?? ""}
+                        draggable={false}
+                    />
+                ) : (
+                    <div className={styles.cartoonFace}>
+                        <div className={styles.hair}/>
+                        <div className={styles.face}>
+                            <span className={styles.eyeLeft}/>
+                            <span className={styles.eyeRight}/>
+                            <span className={styles.smile}/>
+                        </div>
+                        <div className={styles.body}/>
                     </div>
-                    <div className={styles.body}/>
-                </div>
+                )}
             </div>
 
             <div className={styles.content}>
@@ -57,7 +69,7 @@ export function MatchCard({user, disabled = false, onAction, onReject}: MatchCar
                 <p className={styles.details}>
                     {user.department ?? "Unknown"} • Year {user.year_of_study ?? "-"}
                 </p>
-                
+
                 <div className={styles.actions}>
                     <button
                         className={`${styles.rejectBtn} illu-button`}

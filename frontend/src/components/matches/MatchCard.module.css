@@ -123,6 +123,16 @@
   transform: scale(1.07);
 }
 
+.cardAvatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 3;
+}
+
 .cartoonFace {
   position: absolute;
 

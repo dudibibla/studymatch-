@@ -1,41 +1,64 @@
-import os
-import uuid
-from pathlib import Path
+import io
 
 import cv2
 import numpy as np
-from django.conf import settings
 from PIL import Image
 
-
-MAX_DIM = 600
-
-
-def _resize_if_needed(img: np.ndarray) -> np.ndarray:
-    h, w = img.shape[:2]
-    if max(h, w) <= MAX_DIM:
-        return img
-    scale = MAX_DIM / max(h, w)
-    return cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+DISPLAY_SIZE = 512  # square output for display/illustrated variants
 
 
-def cartoonify(input_path: str | Path) -> str:
+def _pil_to_cv2(img: Image.Image) -> np.ndarray:
+    return cv2.cvtColor(np.array(img.convert("RGB")), cv2.COLOR_RGB2BGR)
+
+
+def _cv2_to_bytes(arr: np.ndarray, quality: int = 88) -> bytes:
+    ok, buf = cv2.imencode(".jpg", arr, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not ok:
+        raise ValueError("cv2 encode failed")
+    return buf.tobytes()
+
+
+def crop_and_resize(
+    image_bytes: bytes,
+    crop_x: float,
+    crop_y: float,
+    crop_w: float,
+    crop_h: float,
+) -> bytes:
     """
-    Converts a photo to a cartoon-style illustration using bilateral filtering
-    and adaptive edge detection. Returns the relative path (for ImageField storage).
+    Crop a fraction of the image (coords in 0–1 range) then resize to DISPLAY_SIZE×DISPLAY_SIZE.
+    Returns JPEG bytes.
     """
-    img = cv2.imread(str(input_path))
-    if img is None:
-        raise ValueError("Cannot read image file")
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    w, h = img.size
+    left = int(crop_x * w)
+    top = int(crop_y * h)
+    right = int((crop_x + crop_w) * w)
+    bottom = int((crop_y + crop_h) * h)
+    # clamp
+    left, top = max(0, left), max(0, top)
+    right, bottom = min(w, right), min(h, bottom)
+    cropped = img.crop((left, top, right, bottom))
+    resized = cropped.resize((DISPLAY_SIZE, DISPLAY_SIZE), Image.LANCZOS)
+    buf = io.BytesIO()
+    resized.save(buf, format="JPEG", quality=88)
+    return buf.getvalue()
 
-    img = _resize_if_needed(img)
 
-    # Smooth colors while preserving edges (applied twice for stronger effect)
+def cartoonify(image_bytes: bytes) -> bytes:
+    """
+    Convert a photo to a cartoon-style illustration using bilateral filtering
+    and adaptive edge detection. Accepts and returns JPEG bytes.
+    """
+    img_pil = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    # cap at DISPLAY_SIZE so it matches the display variant dimensions
+    img_pil.thumbnail((DISPLAY_SIZE, DISPLAY_SIZE), Image.LANCZOS)
+    img = _pil_to_cv2(img_pil)
+
     color = img
     for _ in range(2):
         color = cv2.bilateralFilter(color, d=9, sigmaColor=75, sigmaSpace=75)
 
-    # Detect edges on the grayscale version
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     blur = cv2.medianBlur(gray, 7)
     edges = cv2.adaptiveThreshold(
@@ -45,16 +68,7 @@ def cartoonify(input_path: str | Path) -> str:
         blockSize=9,
         C=9,
     )
-
-    # Overlay edges onto the smoothed color image
     edges_3ch = cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
     cartoon = cv2.bitwise_and(color, edges_3ch)
 
-    out_dir = Path(settings.MEDIA_ROOT) / "avatars" / "illustrated"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    filename = f"{uuid.uuid4().hex}.jpg"
-    out_path = out_dir / filename
-    cv2.imwrite(str(out_path), cartoon, [cv2.IMWRITE_JPEG_QUALITY, 90])
-
-    return f"avatars/illustrated/{filename}"
+    return _cv2_to_bytes(cartoon, quality=88)

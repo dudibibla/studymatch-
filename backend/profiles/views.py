@@ -1,4 +1,7 @@
+import logging
+
 from django.db import transaction
+from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import MultiPartParser
@@ -6,9 +9,11 @@ from rest_framework.response import Response
 
 from matching.models import UserPreferenceWeights
 from ml.predict import predict_match_probability
-from .models import DismissedSuggestion, StudentAnswer, StudentProfile
+from .models import AvatarImage, DismissedSuggestion, StudentAnswer, StudentProfile
 from .serializers import StudentAnswersSubmitSerializer, StudentProfileSerializer
-from .utils import cartoonify
+from .utils import cartoonify, crop_and_resize
+
+logger = logging.getLogger(__name__)
 
 COG = ["COG_1", "COG_2", "COG_3"]
 COMM = ["COMM_1", "COMM_2", "COMM_3"]
@@ -182,6 +187,11 @@ def get_suggestions(request):
         motivation_style__isnull=False,
     )
 
+    # collect profile ids that have an avatar (no binary data loaded)
+    avatar_profile_ids = set(
+        AvatarImage.objects.filter(profile__in=candidates).values_list("profile_id", flat=True)
+    )
+
     def score(profile: StudentProfile) -> tuple[float, dict, list[str]]:
         trait_diff = (
                 abs(me.cognitive_style - profile.cognitive_style)
@@ -258,15 +268,14 @@ def get_suggestions(request):
     ranked_candidates = []
 
     for profile in candidates:
-        s, signals, reasons = score(profile)
+        final, signals, reasons = score(profile)
         ml = predict_match_probability(request.user, profile.user)
-
-        final = s
-
+        has_avatar = profile.id in avatar_profile_ids
+        base = request.build_absolute_uri(f"/profiles/avatar/{profile.id}")
         ranked_candidates.append({
             "user_id": profile.user_id,
             "profile_id": profile.id,
-            "score": s,
+            "score": final,
             "ml_score": ml,
             "final_score": final,
             "full_name": profile.user.first_name or profile.user.username,
@@ -275,6 +284,8 @@ def get_suggestions(request):
             "department": profile.department,
             "year_of_study": profile.year_of_study,
             "reasons": reasons,
+            "avatar_url": f"{base}/display" if has_avatar else None,
+            "avatar_illustrated_url": f"{base}/illustrated" if has_avatar else None,
             "_sort": (
                 final,
                 signals["same_city"],
@@ -305,17 +316,13 @@ def avatar_view(request):
     except StudentProfile.DoesNotExist:
         return Response({"detail": "Profile not found"}, status=status.HTTP_404_NOT_FOUND)
 
-    if request.method == "DELETE":
-        if profile.avatar:
-            profile.avatar.delete(save=False)
-        if profile.avatar_illustrated:
-            profile.avatar_illustrated.delete(save=False)
-        profile.avatar = None
-        profile.avatar_illustrated = None
-        profile.save(update_fields=["avatar", "avatar_illustrated"])
-        return Response(StudentProfileSerializer(profile, context={"request": request}).data)
+    ctx = {"request": request}
 
-    # POST — upload new avatar
+    if request.method == "DELETE":
+        AvatarImage.objects.filter(profile=profile).delete()
+        return Response(StudentProfileSerializer(profile, context=ctx).data)
+
+    # POST — upload + crop
     if "avatar" not in request.FILES:
         return Response({"detail": "No file provided"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -327,22 +334,99 @@ def avatar_view(request):
     if file.size > 8 * 1024 * 1024:
         return Response({"detail": "File too large (max 8 MB)"}, status=status.HTTP_400_BAD_REQUEST)
 
-    if profile.avatar:
-        profile.avatar.delete(save=False)
-    if profile.avatar_illustrated:
-        profile.avatar_illustrated.delete(save=False)
+    try:
+        crop_x = float(request.data.get("crop_x", 0))
+        crop_y = float(request.data.get("crop_y", 0))
+        crop_w = float(request.data.get("crop_w", 1))
+        crop_h = float(request.data.get("crop_h", 1))
+    except (TypeError, ValueError):
+        return Response({"detail": "Invalid crop coordinates"}, status=status.HTTP_400_BAD_REQUEST)
 
-    profile.avatar = file
-    profile.save(update_fields=["avatar"])
+    original_bytes = file.read()
+    display_bytes = crop_and_resize(original_bytes, crop_x, crop_y, crop_w, crop_h)
+
+    illustrated_bytes = None
+    try:
+        illustrated_bytes = cartoonify(display_bytes)
+    except Exception:
+        logger.exception("cartoonify failed for profile %s", profile.id)
+
+    AvatarImage.objects.update_or_create(
+        profile=profile,
+        defaults={
+            "content_type": "image/jpeg",
+            "original": original_bytes,
+            "display": display_bytes,
+            "illustrated": illustrated_bytes,
+            "crop_x": crop_x,
+            "crop_y": crop_y,
+            "crop_w": crop_w,
+            "crop_h": crop_h,
+        },
+    )
+
+    return Response(StudentProfileSerializer(profile, context=ctx).data)
+
+
+@api_view(["POST"])
+def recrop_avatar(request):
+    """Re-crop existing avatar without re-uploading."""
+    try:
+        profile = StudentProfile.objects.get(user=request.user)
+        ai = profile.avatar_image
+    except (StudentProfile.DoesNotExist, AvatarImage.DoesNotExist):
+        return Response({"detail": "No avatar to re-crop"}, status=status.HTTP_404_NOT_FOUND)
 
     try:
-        illustrated_path = cartoonify(profile.avatar.path)
-        profile.avatar_illustrated = illustrated_path
-        profile.save(update_fields=["avatar_illustrated"])
-    except Exception:
-        pass
+        crop_x = float(request.data.get("crop_x", 0))
+        crop_y = float(request.data.get("crop_y", 0))
+        crop_w = float(request.data.get("crop_w", 1))
+        crop_h = float(request.data.get("crop_h", 1))
+    except (TypeError, ValueError):
+        return Response({"detail": "Invalid crop coordinates"}, status=status.HTTP_400_BAD_REQUEST)
 
-    return Response(StudentProfileSerializer(profile, context={"request": request}).data)
+    original_bytes = bytes(ai.original)
+    display_bytes = crop_and_resize(original_bytes, crop_x, crop_y, crop_w, crop_h)
+
+    illustrated_bytes = None
+    try:
+        illustrated_bytes = cartoonify(display_bytes)
+    except Exception:
+        logger.exception("cartoonify failed on recrop for profile %s", profile.id)
+
+    ai.display = display_bytes
+    ai.illustrated = illustrated_bytes
+    ai.crop_x = crop_x
+    ai.crop_y = crop_y
+    ai.crop_w = crop_w
+    ai.crop_h = crop_h
+    ai.save()
+
+    ctx = {"request": request}
+    return Response(StudentProfileSerializer(profile, context=ctx).data)
+
+
+@api_view(["GET"])
+def serve_avatar(request, profile_id: int, variant: str):
+    """
+    Serve avatar binary data directly from the database.
+    variant: display | illustrated | original
+    """
+    if variant not in ("display", "illustrated", "original"):
+        return HttpResponse(status=404)
+
+    try:
+        ai = AvatarImage.objects.only(variant, "content_type", "updated_at").get(profile_id=profile_id)
+    except AvatarImage.DoesNotExist:
+        return HttpResponse(status=404)
+
+    data = bytes(getattr(ai, variant) or b"")
+    if not data:
+        return HttpResponse(status=404)
+
+    response = HttpResponse(data, content_type=ai.content_type)
+    response["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
 
 
 @api_view(["POST"])

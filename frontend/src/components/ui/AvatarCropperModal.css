@@ -1,0 +1,123 @@
+.acm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acm-modal {
+    background: var(--color-surface, #1e1e2e);
+    border-radius: 16px;
+    width: min(480px, 96vw);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+.acm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    font-weight: 600;
+    font-size: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.acm-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+    opacity: 0.7;
+    padding: 4px 8px;
+}
+.acm-close:hover { opacity: 1; }
+
+.acm-pick {
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.acm-pick-btn {
+    padding: 10px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.acm-crop-area {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    background: #000;
+}
+
+.acm-zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px 4px;
+}
+
+.acm-zoom-label {
+    font-size: 0.82rem;
+    opacity: 0.65;
+    flex-shrink: 0;
+}
+
+.acm-zoom-slider {
+    flex: 1;
+    accent-color: var(--color-primary, #7c3aed);
+    cursor: pointer;
+}
+
+.acm-error {
+    margin: 8px 20px 0;
+    padding: 8px 12px;
+    background: rgba(239, 68, 68, 0.15);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #f87171;
+}
+
+.acm-actions {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px;
+    justify-content: flex-end;
+}
+
+.acm-change-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    opacity: 0.75;
+}
+.acm-change-btn:hover { opacity: 1; }
+
+.acm-confirm-btn {
+    padding: 8px 22px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--color-primary, #7c3aed);
+    color: #fff;
+    border: none;
+}
+.acm-confirm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
