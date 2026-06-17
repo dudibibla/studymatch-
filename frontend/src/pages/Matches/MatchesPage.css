@@ -204,6 +204,32 @@
     white-space: nowrap;
 }
 
+/* Undo toast stays visible and interactive (no auto fade-out). */
+.matches-toast--undo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px 10px 22px;
+    animation: toast-in 0.25s ease;
+    pointer-events: auto;
+}
+
+.matches-undo-btn {
+    background: #f6c75b;
+    color: #2b211b;
+    border: none;
+    font-family: "Heebo", sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.matches-undo-btn:hover {
+    filter: brightness(1.05);
+}
+
 @keyframes toast-in {
     from { opacity: 0; transform: translateX(-50%) translateY(16px); }
     to   { opacity: 1; transform: translateX(-50%) translateY(0); }

@@ -153,6 +153,18 @@ export function StatusPage() {
         return iAmRequester ? (req.target_name ?? null) : (req.requester_name ?? null);
     }
 
+    // Resolve a participant's display name for a session's feedback (no raw IDs in UI)
+    function nameForUserIdInSession(sessionId: number, uid: number): string {
+        if (uid === userId) return "You";
+        const session = sessions.find((s) => s.id === sessionId);
+        const req = requestsById.get(session?.match_request_id ?? -1);
+        if (req) {
+            if (req.requester_user_id === uid) return req.requester_name ?? "Study partner";
+            if (req.target_user_id === uid) return req.target_name ?? "Study partner";
+        }
+        return "Study partner";
+    }
+
     // ✅ handler אחיד לשגיאות (הכי קריטי)
     function handleApiError(e: any, fallbackMsg: string) {
         if (isApiError(e)) {
@@ -383,6 +395,9 @@ export function StatusPage() {
     );
     const closed = sessions.filter((s) => s.status === "closed");
     const pendingReceivedCount = received.filter((r) => r.status === "pending").length;
+
+    const fbSession = fbSessionId != null ? sessions.find((s) => s.id === fbSessionId) : undefined;
+    const fbOtherName = fbSession ? otherNameForSession(fbSession) : null;
 
     return (
         <div className="status-page">
@@ -677,7 +692,7 @@ export function StatusPage() {
 
                 <Modal
                     open={fbOpen}
-                    title={`Session Feedback${fbSessionId ? ` #${fbSessionId}` : ""}`}
+                    title={`Session Feedback${fbOtherName ? ` · ${fbOtherName}` : ""}`}
                     onClose={() => setFbOpen(false)}
                 >
                     {fbExisting === null ? (
@@ -693,7 +708,7 @@ export function StatusPage() {
                                             style={{border: "1px solid #e5e7eb", borderRadius: 10, padding: 10}}
                                         >
                                             <div>
-                                                from {f.from_user_id} → to {f.to_user_id} • rating: {f.rating}
+                                                {nameForUserIdInSession(f.session_id, f.from_user_id)} → {nameForUserIdInSession(f.session_id, f.to_user_id)} • rating: {f.rating}
                                             </div>
                                             {f.tags && <div style={{opacity: 0.8}}>tags: {f.tags}</div>}
                                             {f.comment && <div style={{opacity: 0.8}}>comment: {f.comment}</div>}

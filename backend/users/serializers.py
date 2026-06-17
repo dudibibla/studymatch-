@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 
@@ -38,22 +39,30 @@ class MeSerializer(serializers.ModelSerializer):
     def get_full_name(self, obj):
         return obj.first_name
 
-    def _build_url(self, file_field):
-        if not file_field:
+    def _avatar_variant_url(self, obj, variant):
+        # Avatars live in the separate AvatarImage model (see migration 0008),
+        # served as binary via /profiles/avatar/<profile_id>/<variant>.
+        # Reverse OneToOne accessors raise RelatedObjectDoesNotExist (a subclass
+        # of ObjectDoesNotExist), which getattr() does NOT swallow — catch it.
+        try:
+            profile = obj.student_profile
+            ai = profile.avatar_image
+        except ObjectDoesNotExist:
             return None
+
+        if variant == "illustrated" and not ai.illustrated:
+            return None
+
+        base = f"/profiles/avatar/{profile.id}/{variant}"
         request = self.context.get("request")
-        if request:
-            return request.build_absolute_uri(file_field.url)
-        return file_field.url
+        if request is not None:
+            base = request.build_absolute_uri(base)
+
+        ts = int(ai.updated_at.timestamp())
+        return f"{base}?v={ts}"
 
     def get_avatar_url(self, obj):
-        try:
-            return self._build_url(obj.student_profile.avatar)
-        except Exception:
-            return None
+        return self._avatar_variant_url(obj, "display")
 
     def get_avatar_illustrated_url(self, obj):
-        try:
-            return self._build_url(obj.student_profile.avatar_illustrated)
-        except Exception:
-            return None
+        return self._avatar_variant_url(obj, "illustrated")

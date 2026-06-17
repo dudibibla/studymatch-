@@ -1,11 +1,12 @@
 import {useState} from "react";
 import "./LoginPage.css";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useSearchParams} from "react-router-dom";
 import {authLogin} from "../../api/auth.api";
 import {setRefreshToken, setToken, setUserId} from "../../utils/storage";
 
 export function LoginPage() {
     const nav = useNavigate();
+    const [searchParams] = useSearchParams();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -28,7 +29,8 @@ export function LoginPage() {
             setRefreshToken(auth.refresh_token);
             setUserId(auth.user.id);
 
-            nav("/");
+            const next = searchParams.get("next");
+            nav(next ? decodeURIComponent(next) : "/");
         } catch (e: any) {
             setErr(e?.message ?? "Login failed");
         } finally {

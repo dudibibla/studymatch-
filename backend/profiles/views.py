@@ -3,8 +3,9 @@ import logging
 from django.db import transaction
 from django.http import HttpResponse
 from rest_framework import status
-from rest_framework.decorators import api_view, parser_classes
+from rest_framework.decorators import api_view, authentication_classes, parser_classes, permission_classes
 from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from matching.models import UserPreferenceWeights
@@ -407,10 +408,15 @@ def recrop_avatar(request):
 
 
 @api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def serve_avatar(request, profile_id: int, variant: str):
     """
     Serve avatar binary data directly from the database.
     variant: display | illustrated | original
+
+    Public on purpose: these URLs are loaded via <img> tags, which cannot send
+    the Authorization header. Avatars are non-sensitive display images.
     """
     if variant not in ("display", "illustrated", "original"):
         return HttpResponse(status=404)
