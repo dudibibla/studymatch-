@@ -171,4 +171,4 @@ Default weights are stored per-user in `UserPreferenceWeights` and can be update
 
 ## License
 
-MIT © StudyMatch
+© StudyMatch
