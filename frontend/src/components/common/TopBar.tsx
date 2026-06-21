@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { clearAuth, getUserId } from "../../utils/storage";
 import { useEffect, useState } from "react";
 import { getMySessionsSummary } from "../../api/matchSessions.api";
@@ -8,6 +8,7 @@ import "./TopBar.css";
 export function TopBar() {
   const [userId, setUserIdState] = useState<number | null>(getUserId());
   const [mySessionsPendingCount, setMySessionsPendingCount] = useState(0);
+  const isLandingPage = useLocation().pathname === "/";
 
   useEffect(() => {
     const handler = () => {
@@ -70,10 +71,12 @@ export function TopBar() {
 
       <nav className="topbar__nav">
         {!userId ? (
-          <>
-            <NavLink to="/register" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Register</NavLink>
-            <NavLink to="/login" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Login</NavLink>
-          </>
+          !isLandingPage && (
+            <>
+              <NavLink to="/register" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Register</NavLink>
+              <NavLink to="/login" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Login</NavLink>
+            </>
+          )
         ) : (
           <>
             <NavLink to="/matches" className={({ isActive }) => `topbar__link${isActive ? " topbar__link--active" : ""}`}>Matches</NavLink>
