@@ -209,31 +209,31 @@ def get_suggestions(request):
         candidate_city = _norm_city(profile.city)
         city_missing = not my_city or not candidate_city
         if city_missing:
-            city_sim = 0.5
+            city_sim = 0.6
         else:
-            city_sim = 1.0 if my_city == candidate_city else 0.4
+            city_sim = 1.0 if my_city == candidate_city else 0.55
 
         my_institution = _norm_text(me.institution)
         candidate_institution = _norm_text(profile.institution)
         institution_missing = not my_institution or not candidate_institution
         if institution_missing:
-            inst_sim = 0.5
+            inst_sim = 0.6
         else:
-            inst_sim = 1.0 if my_institution == candidate_institution else 0.35
+            inst_sim = 1.0 if my_institution == candidate_institution else 0.5
 
         my_department = _norm_text(me.department)
         candidate_department = _norm_text(profile.department)
         department_missing = not my_department or not candidate_department
         if department_missing:
-            dept_sim = 0.5
+            dept_sim = 0.6
         else:
-            dept_sim = 1.0 if my_department == candidate_department else 0.4
+            dept_sim = 1.0 if my_department == candidate_department else 0.55
 
         year_sim = _year_similarity(me.year_of_study, profile.year_of_study)
 
         my_degree = _norm_text(me.degree_type)
         candidate_degree = _norm_text(profile.degree_type)
-        degree_sim = 1.0 if my_degree and my_degree == candidate_degree else 0.0
+        degree_sim = 1.0 if my_degree and my_degree == candidate_degree else 0.4
 
         # Balanced weighting: study style leads, but city and institution keep a
         # real say so co-located matches still rank highest.

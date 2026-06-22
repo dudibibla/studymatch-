@@ -31,12 +31,12 @@ CAMPUSES = [
     {
         "institution": "Technion - Israel Institute of Technology",
         "city": "Haifa",
-        "departments": ["Computer Science", "Mathematics and Physics"],
+        "departments": ["Computer Science", "Mathematics", "Physics"],
     },
 ]
 
 YEARS   = ["1", "2", "3", "4"]
-DEGREES = ["Bachelor's", "Master's"]
+DEGREES = ["B.Sc.", "M.Sc."]
 GENDERS = ["male", "female"]
 
 EMAIL_DOMAINS = [
