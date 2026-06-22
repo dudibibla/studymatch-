@@ -1,11 +1,29 @@
 /* ── Floating trigger ───────────────────────────────────────── */
 .a11y-widget {
   position: fixed;
-  bottom: 24px;
-  left: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: max(24px, env(safe-area-inset-left));
   z-index: 9999;
   font-family: "Heebo", system-ui, Arial, sans-serif;
   direction: rtl;
+}
+
+@media (max-width: 760px) {
+  .a11y-widget {
+    /* Lifted clear of bottom-pinned composers/inputs (e.g. Chat) so the
+       trigger never sits on top of them. */
+    bottom: max(84px, calc(env(safe-area-inset-bottom) + 84px));
+    left: max(14px, env(safe-area-inset-left));
+  }
+
+  .a11y-trigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .a11y-panel {
+    bottom: 54px;
+  }
 }
 
 .a11y-trigger {

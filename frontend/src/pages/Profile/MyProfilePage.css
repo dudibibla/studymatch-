@@ -285,6 +285,9 @@ button.profile-edit-fab:hover {
   font-size: 13px;
   font-weight: 700;
   color: #5a4030;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .profile-trait-bar-wrap {
@@ -312,6 +315,9 @@ button.profile-edit-fab:hover {
   border-radius: 999px;
   padding: 2px 8px;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── No traits ── */
@@ -347,7 +353,8 @@ button.profile-cancel-btn:hover {
 
 /* ── Responsive ── */
 @media (max-width: 500px) {
-  .profile-trait-label { width: 110px; }
+  .profile-trait-row { gap: 8px; }
+  .profile-trait-label { width: 124px; font-size: 12px; }
   .profile-chip { max-width: 170px; }
 }
 
